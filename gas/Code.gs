@@ -66,7 +66,12 @@ function auditList_() {
 function env_() {
   var p = props_(), secret = p.getProperty('APP_SECRET');
   if (!secret || secret.length < 32) throw new Error('APP_SECRET belum diset (min 32 karakter). Jalankan setup().');
-  return { secret: secret, now: Date.now(), p: platform_(), bootPass: p.getProperty('BOOT_PASS'), bootPin: p.getProperty('BOOT_PIN') };
+  var demoCred = {
+    owner: { pass: p.getProperty('DEMO_OWNER_PASS'), pin: p.getProperty('DEMO_OWNER_PIN') },
+    admin: { pass: p.getProperty('DEMO_ADMIN_PASS'), pin: p.getProperty('DEMO_ADMIN_PIN') },
+    driver: { pass: p.getProperty('DEMO_DRIVER_PASS'), pin: p.getProperty('DEMO_DRIVER_PIN') }
+  };
+  return { secret: secret, now: Date.now(), p: platform_(), bootPass: p.getProperty('BOOT_PASS'), bootPin: p.getProperty('BOOT_PIN'), demoCred: demoCred };
 }
 function ensureDb_(env) {
   var db = load_(); if (db) return db;

@@ -217,7 +217,11 @@ var Core = (function () {
   /* ---------- SEED ---------- */
   function seed(env, seedDb) {
     var db = clone(seedDb);
-    db.users.forEach(function (u) { setCred(env, u, u.password || env.bootPass, u.pin || env.bootPin); });
+    var demo = env.demoCred || {};
+    db.users.forEach(function (u) {
+      var cred = demo[u.username] || (u.role === 'driver' ? demo.driver : null);
+      setCred(env, u, u.password || (cred && cred.pass) || env.bootPass, u.pin || (cred && cred.pin) || env.bootPin);
+    });
     db.config.ppnMode = db.config.ppnMode || '04';
     var n = 0; db.ritasi.forEach(function (r) { if (r.statusValidasi === S.OK) n++; });
     db.meta = { ver: 1, seq: { rit: db.ritasi.length, vch: n, mtr: db.mitra.length, mut: db.mutasiRekening.length, opx: db.operasionalLain.length } };

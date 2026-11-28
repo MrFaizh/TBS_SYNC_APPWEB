@@ -34,7 +34,12 @@ module.exports = async (req, res) => {
   let body = req.body;
   try { if (typeof body === 'string') body = JSON.parse(body); } catch (e) { return res.status(400).json({ ok: false, error: 'JSON tidak valid' }); }
   if (!body || typeof body !== 'object') return res.status(400).json({ ok: false, error: 'Body kosong' });
-  const env = { secret, now: Date.now(), p: platform, bootPass: process.env.BOOT_PASS, bootPin: process.env.BOOT_PIN };
+  const demoCred = {
+    owner: { pass: process.env.DEMO_OWNER_PASS, pin: process.env.DEMO_OWNER_PIN },
+    admin: { pass: process.env.DEMO_ADMIN_PASS, pin: process.env.DEMO_ADMIN_PIN },
+    driver: { pass: process.env.DEMO_DRIVER_PASS, pin: process.env.DEMO_DRIVER_PIN },
+  };
+  const env = { secret, now: Date.now(), p: platform, bootPass: process.env.BOOT_PASS, bootPin: process.env.BOOT_PIN, demoCred };
   try {
     const out = await store.withLock(async () => {
       let db = await store.load();
