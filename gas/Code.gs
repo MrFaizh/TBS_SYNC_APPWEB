@@ -84,6 +84,14 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function setup() {
   var p = props_();
   if (!p.getProperty('APP_SECRET')) p.setProperty('APP_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  if (!p.getProperty('BOOT_PASS')) p.setProperty('BOOT_PASS', 'Owner123');
+  if (!p.getProperty('BOOT_PIN')) p.setProperty('BOOT_PIN', '888888');
+  if (!p.getProperty('DEMO_OWNER_PASS')) p.setProperty('DEMO_OWNER_PASS', 'Owner123');
+  if (!p.getProperty('DEMO_OWNER_PIN')) p.setProperty('DEMO_OWNER_PIN', '888888');
+  if (!p.getProperty('DEMO_ADMIN_PASS')) p.setProperty('DEMO_ADMIN_PASS', 'Admin123');
+  if (!p.getProperty('DEMO_ADMIN_PIN')) p.setProperty('DEMO_ADMIN_PIN', '777777');
+  if (!p.getProperty('DEMO_DRIVER_PASS')) p.setProperty('DEMO_DRIVER_PASS', 'Demo1234');
+  if (!p.getProperty('DEMO_DRIVER_PIN')) p.setProperty('DEMO_DRIVER_PIN', '123456');
   ensureDb_(env_());
   Logger.log('Spreadsheet DB: ' + ss_().getUrl());
 }
