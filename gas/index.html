@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="robots" content="noindex" />
+  <title>SawitSync — Portal Monitoring Nota Timbang, Akuntansi & Pajak Coretax Koperasi TBS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-forest-200 selection:text-forest-950">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden my-auto transform transition-all">
+      <div class="px-6 py-4 bg-forest-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-base sm:text-lg">Detail</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-forest-800 text-forest-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MULTI-ROLE & PIN AUTHENTICATION SCREEN                        -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col lg:flex-row bg-slate-900">
+    <!-- Left Branding Panel -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-forest-950 via-forest-900 to-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -right-24 -bottom-24 w-80 h-80 rounded-full bg-forest-700/20 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-forest-800/80 border border-forest-700 text-forest-200 text-xs font-semibold tracking-wide uppercase mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Sistem Terpadu Coretax DJP &amp; Audit KAP
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">SawitSync TBS</h1>
+            <p class="text-xs text-forest-300 font-medium">Koperasi Produsen &amp; Supplier Sawit</p>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm leading-relaxed mt-4">
+          Platform terintegrasi pemantauan <strong>Nota Timbang PKS</strong>, ritasi armada &amp; supir, gerbang validasi pembayaran sah Admin Officer, hingga pembukuan jurnal otomatis dan kalkulator pajak <strong>PPN Kode 04 (DPP Nilai Lain 11/12 &times; 12%)</strong>, PPh Pasal 21, 22 (0,25%), 23, Final 4(2), dan SHU Anggota.
+        </p>
+      </div>
+
+      <div class="relative z-10 mt-8 space-y-3">
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+          <p class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-2">Kontrol Keamanan Berlapis</p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Autentikasi Role + Password + 6-Digit Security PIN</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Link Khusus Driver (<code class="text-emerald-200">?driver=DRV-01</code>) terisolasi dari menu Admin</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Jurnal &amp; Pajak hanya terbit setelah status <strong>VALIDATED - SAH BAYAR</strong></li>
+          </ul>
+        </div>
+        <p class="text-[11px] text-slate-400">&copy; 2026 SawitSync Koperasi TBS Portal &bull; Standar SAK EP &amp; Coretax DJP</p>
+      </div>
+    </div>
+
+    <!-- Right Login Form Panel -->
+    <div class="lg:w-7/12 bg-slate-50 p-6 sm:p-10 lg:p-14 flex items-center justify-center">
+      <div class="max-w-md w-full">
+        <!-- Mode Switcher Tabs -->
+        <div class="bg-slate-200/80 p-1 rounded-xl grid grid-cols-2 gap-1 mb-6">
+          <button id="tab-login-standard" onclick="switchAuthMode('standard')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest-900 shadow-sm transition">
+            Login Akun &amp; PIN
+          </button>
+          <button id="tab-login-driverlink" onclick="switchAuthMode('driverlink')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            Link Khusus Driver
+          </button>
+        </div>
+
+        <!-- STANDARD LOGIN FORM -->
+        <form id="form-login-standard" onsubmit="handleStandardLogin(event)" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200 space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Masuk ke Portal Koperasi</h2>
+            <p class="text-xs text-slate-500 mt-1">Masukkan Username, Password, dan 6-Digit Security PIN Anda.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+            <input type="text" id="login-username" required placeholder="Contoh: owner / admin / dedi.drv" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-600 focus:border-forest-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-600 focus:border-forest-600 outline-none" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">6-Digit Security PIN</label>
+              <span class="text-[11px] text-forest-700 font-medium">Wajib untuk otorisasi</span>
+            </div>
+            <input type="password" id="login-pin" maxlength="6" pattern="\d{6}" inputmode="numeric" required placeholder="6 digit angka (PIN pribadi Anda)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-[0.35em] font-mono font-bold focus:ring-2 focus:ring-forest-600 focus:border-forest-600 outline-none" />
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Autentikasi &amp; Masuk Portal</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+
+          <!-- Quick Demo Fillers (dinonaktifkan di produksi) -->
+          <div class="hidden" aria-hidden="true">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Isi Cepat Kredensial Uji Coba (1-Klik):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="fillDemoLogin('owner')" class="p-2.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left transition">
+                <div class="text-xs font-bold text-amber-900">Superadmin / Owner</div>
+                <div class="text-[10px] text-amber-700">Audit, Pajak &amp; Mutasi</div>
+              </button>
+              <button type="button" onclick="fillDemoLogin('admin')" class="p-2.5 rounded-xl border border-forest-200 bg-forest-50 hover:bg-forest-100 text-left transition">
+                <div class="text-xs font-bold text-forest-900">Admin Officer</div>
+                <div class="text-[10px] text-forest-700">Validasi Nota &amp; Master</div>
+              </button>
+              <button type="button" onclick="fillDemoLogin('driver')" class="p-2.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition">
+                <div class="text-xs font-bold text-sky-900">Driver Armada</div>
+                <div class="text-[10px] text-sky-700">Upload Nota &amp; Ritasi</div>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- DIRECT DRIVER LINK LOGIN FORM -->
+        <form id="form-login-driverlink" onsubmit="handleDriverLinkLogin(event)" class="hidden bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold">
+            Mode Akses Terisolasi Supir Armada
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Link Khusus Driver Armada</h2>
+            <p class="text-xs text-slate-500 mt-1">Pilih identitas armada atau gunakan tautan unik Anda, lalu masukkan 6-Digit PIN Driver.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Akun / Armada Driver</label>
+            <select id="driverlink-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-forest-600 outline-none"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Khusus Driver (6 Digit)</label>
+            <input type="password" id="driverlink-pin" maxlength="6" pattern="\d{6}" inputmode="numeric" required placeholder="Masukkan 6 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-[0.35em] font-mono font-bold focus:ring-2 focus:ring-forest-600 outline-none" />
+            <p id="driverlink-hint" class="text-[11px] text-slate-500 mt-1.5">Masukkan PIN dari administrator koperasi.</p>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow-md transition">
+            Buka Portal Nota Timbang Driver
+          </button>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Simulasi URL Parameter:</span>
+            <button type="button" onclick="simulateDriverUrlParam()" class="font-semibold text-forest-800 hover:underline">
+              Terapkan ?driver=DRV-01 &amp; Isi PIN
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN APPLICATION SHELL (ROLE-BASED)                           -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-forest-950 text-white sticky top-0 z-30 border-b border-forest-800 shadow-sm no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-forest-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 font-extrabold text-sm">
+              SS
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm sm:text-base tracking-tight">SawitSync TBS</span>
+                <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ROLE</span>
+              </div>
+              <p class="text-[11px] text-forest-300 hidden sm:block">Koperasi Supplier Sawit &bull; Coretax DJP Ready</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="text-right hidden sm:block">
+            <div id="header-user-name" class="text-xs font-bold text-white">Nama Pengguna</div>
+            <div id="header-user-sub" class="text-[11px] text-forest-300">Keterangan</div>
+          </div>
+          <button onclick="resetDemoData()" title="Reset Data ke Kondisi Awal" class="p-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-forest-200 text-xs font-medium transition hidden md:inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Reset Demo</span>
+          </button>
+          <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BODY WRAPPER -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+      <!-- SIDEBAR NAVIGATION (Hidden in Isolated Driver Mode on Desktop if desired, or tailored per role) -->
+      <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between pt-16 lg:pt-4 pb-4 px-3 no-print">
+        <div class="space-y-1 overflow-y-auto" id="sidebar-nav-items">
+          <!-- Populated dynamically based on role -->
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-100 px-2">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+            <div class="font-bold text-slate-800">Parameter Fiskal Aktif</div>
+            <div>PPN Kode 04: <span class="font-mono font-semibold text-forest-800">11/12 &times; 12%</span></div>
+            <div>PPh 22 PKS: <span class="font-mono font-semibold text-forest-800">0,25% (Kredit)</span></div>
+            <div>PPh 23 Sewa: <span class="font-mono font-semibold text-forest-800">2,00%</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MOBILE OVERLAY BACKDROP -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-10 hidden lg:hidden no-print"></div>
+
+      <!-- MAIN CONTENT WORKSPACE -->
+      <main id="main-workspace" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden print-full">
+        <!-- Dynamic view rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    // -----------------------------------------------------------------------
+    // 1. INITIAL SEED DATA (SYNCHRONIZED WITH EXCEL/CORETAX ARCHITECTURE)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'sawitsync_koperasi_db_v1';
+
+    const DEFAULT_DB = {
+      config: {
+        namaKoperasi: 'Koperasi Produsen Sawit Makmur Sejahtera',
+        npwpKoperasi: '0912345678901000',
+        hargaPksDefault: 2962, // Rp/kg
+        tarifPpn: 0.12,
+        rasioDppNilaiLain: 11 / 12,
+        tarifPph22: 0.0025,
+        tarifPph23: 0.02,
+        tarifPphFinalSewa: 0.10
+      },
+      coa: [
+        { kode: '1-1100', nama: 'Kas & Bank Operasional Koperasi', kelompok: 'Aset Lancar', normal: 'Debit', posCoretax: 'Kas dan Setara Kas' },
+        { kode: '1-1200', nama: 'Piutang Usaha PKS (Penjualan TBS)', kelompok: 'Aset Lancar', normal: 'Debit', posCoretax: 'Piutang Usaha' },
+        { kode: '1-1410', nama: 'PPN Masukan (Dapat Dikreditkan - Kode 04)', kelompok: 'Aset Lancar', normal: 'Debit', posCoretax: 'Pajak Dibayar di Muka' },
+        { kode: '1-1420', nama: 'Uang Muka / Kredit Pajak PPh Pasal 22 (0,25%)', kelompok: 'Aset Lancar', normal: 'Debit', posCoretax: 'Pajak Dibayar di Muka' },
+        { kode: '1-2100', nama: 'Aset Tetap (Bangunan RAM, Jembatan Timbang, Truk)', kelompok: 'Aset Tidak Lancar', normal: 'Debit', posCoretax: 'Aset Tetap Bruto' },
+        { kode: '1-2200', nama: 'Akumulasi Penyusutan Aset Tetap', kelompok: 'Aset Tidak Lancar', normal: 'Kredit', posCoretax: 'Akumulasi Penyusutan' },
+        { kode: '2-1100', nama: 'Hutang Usaha Mitra Kebun & Ongkos Ritasi', kelompok: 'Liabilitas Lancar', normal: 'Kredit', posCoretax: 'Hutang Usaha' },
+        { kode: '2-1210', nama: 'PPN Keluaran (Kode Faktur 04 - DPP Nilai Lain)', kelompok: 'Liabilitas Lancar', normal: 'Kredit', posCoretax: 'Hutang Pajak' },
+        { kode: '2-1220', nama: 'Hutang PPh Pasal 21 / 23 / Final Pasal 4(2)', kelompok: 'Liabilitas Lancar', normal: 'Kredit', posCoretax: 'Hutang Pajak' },
+        { kode: '2-1300', nama: 'Dana-Dana Pembagian SHU Anggota & Pengurus', kelompok: 'Liabilitas Lancar', normal: 'Kredit', posCoretax: 'Liabilitas Jangka Pendek Lain' },
+        { kode: '3-1100', nama: 'Simpanan Pokok & Simpanan Wajib Anggota', kelompok: 'Ekuitas', normal: 'Kredit', posCoretax: 'Modal Disetor / Simpanan' },
+        { kode: '3-1200', nama: 'Cadangan Koperasi & SHU Tahun Berjalan', kelompok: 'Ekuitas', normal: 'Kredit', posCoretax: 'Saldo Laba / SHU' },
+        { kode: '4-1100', nama: 'Penjualan TBS Sawit ke PKS (Bruto Non-PPN)', kelompok: 'Pendapatan', normal: 'Kredit', posCoretax: 'Peredaran Usaha' },
+        { kode: '5-1100', nama: 'Harga Pokok Pembelian TBS Mitra & Petani', kelompok: 'Beban Pokok', normal: 'Debit', posCoretax: 'Harga Pokok Penjualan' },
+        { kode: '5-1200', nama: 'Beban Angkut & Ritasi Armada TBS', kelompok: 'Beban Pokok', normal: 'Debit', posCoretax: 'Harga Pokok Penjualan' },
+        { kode: '6-1100', nama: 'Beban Gaji, Operasional & Penyusutan Aset', kelompok: 'Beban Usaha', normal: 'Debit', posCoretax: 'Beban Usaha' }
+      ],
+      mitra: [
+        {
+          id: 'MTR-001',
+          nama: 'H. Syamsul Bahri (Agen Kebun)',
+          kategori: 'Agen / Toke PKP',
+          npwp: '0823456789012000',
+          statusPkp: 'PKP',
+          noHp: '081275112233',
+          bank: 'Bank Mandiri',
+          noRek: '1080012345678',
+          lokasi: 'Desa Sungai Rumbai, Kec. Kampar Kiri',
+          gps: '0.184210, 101.219450',
+          skemaBayar: 'Transfer H+1 Nota PKS',
+          marginRpKg: 115
+        },
+        {
+          id: 'MTR-002',
+          nama: 'Kelompok Tani Harapan Jaya (Anggota)',
+          kategori: 'Petani Anggota',
+          npwp: '1401051208800002',
+          statusPkp: 'Non-PKP',
+          noHp: '081365449900',
+          bank: 'BRI',
+          noRek: '005901045678502',
+          lokasi: 'Desa Lubuk Agung, Kec. XIII Koto Kampar',
+          gps: '0.312540, 100.784120',
+          skemaBayar: 'Transfer H+1 Nota PKS',
+          marginRpKg: 120
+        },
+        {
+          id: 'MTR-003',
+          nama: 'CV Agro Sawit Nusantara (Mitra PKP)',
+          kategori: 'Agen / Badan PKP',
+          npwp: '0311223344556000',
+          statusPkp: 'PKP',
+          noHp: '081176889911',
+          bank: 'BNI',
+          noRek: '0234889911',
+          lokasi: 'Desa Tapung Hulu, Kec. Tapung',
+          gps: '0.541920, 100.912340',
+          skemaBayar: 'Transfer H+1 Nota PKS',
+          marginRpKg: 110
+        },
+        {
+          id: 'MTR-004',
+          nama: 'Budi Santoso (Petani Anggota)',
+          kategori: 'Petani Anggota',
+          npwp: '1401062205850004',
+          statusPkp: 'Non-PKP',
+          noHp: '085271223344',
+          bank: 'BRI',
+          noRek: '005901099887531',
+          lokasi: 'Desa Muara Takus, Kec. XIII Koto',
+          gps: '0.335100, 100.642800',
+          skemaBayar: 'Tunai Ramp',
+          marginRpKg: 125
+        }
+      ],
+      armada: [
+        {
+          kode: 'ARM-01',
+          plat: 'BM 8821 AU',
+          jenis: 'Mitsubishi Canter Dump 8 Ton',
+          kepemilikan: 'Milik Koperasi',
+          driverId: 'DRV-01',
+          namaSupir: 'Dedi Kurniawan',
+          nikSupir: '1401021504880001',
+          noHp: '081268001122',
+          bankSupir: 'BRI',
+          rekSupir: '005901077123509',
+          skemaOngkos: 'Per_Kg',
+          tarifOngkos: 105, // Rp/kg
+          objekPph: 'PPh21_Supir'
+        },
+        {
+          kode: 'ARM-02',
+          plat: 'BM 9104 QZ',
+          jenis: 'Hino Dutro Dump 9 Ton',
+          kepemilikan: 'Milik Koperasi',
+          driverId: 'DRV-02',
+          namaSupir: 'Rudi Hartono',
+          nikSupir: '1401032007900003',
+          noHp: '081371556677',
+          bankSupir: 'Bank Mandiri',
+          rekSupir: '1080098765432',
+          skemaOngkos: 'Per_Kg',
+          tarifOngkos: 105,
+          objekPph: 'PPh21_Supir'
+        },
+        {
+          kode: 'ARM-03',
+          plat: 'BM 8450 TP',
+          jenis: 'Isuzu Elf NMR 8 Ton (Sewa CV Trans)',
+          kepemilikan: 'Sewa Mitra Badan',
+          driverId: 'DRV-03',
+          namaSupir: 'Hendra Wijaya',
+          nikSupir: '1401041111860002',
+          noHp: '082170334455',
+          bankSupir: 'BCA',
+          rekSupir: '8200456123',
+          skemaOngkos: 'Per_Ritase',
+          tarifOngkos: 1250000, // Flat per ritase
+          objekPph: 'PPh23_Sewa'
+        }
+      ],
+      users: [
+        {
+          id: 'USR-OWNER',
+          username: 'owner',
+          nama: 'Ir. H. Ahmad Fauzi, M.M.',
+          role: 'owner',
+          jabatan: 'Ketua Pengurus / Owner Koperasi',
+          driverId: null
+        },
+        {
+          id: 'USR-ADMIN',
+          username: 'admin',
+          nama: 'Siti Rahmawati, S.Ak.',
+          role: 'admin',
+          jabatan: 'Admin Supplier & Tax Officer',
+          driverId: null
+        },
+        {
+          id: 'USR-DRV01',
+          username: 'dedi.drv',
+          nama: 'Dedi Kurniawan',
+          role: 'driver',
+          jabatan: 'Supir Armada BM 8821 AU (ARM-01)',
+          driverId: 'DRV-01'
+        },
+        {
+          id: 'USR-DRV02',
+          username: 'rudi.drv',
+          nama: 'Rudi Hartono',
+          role: 'driver',
+          jabatan: 'Supir Armada BM 9104 QZ (ARM-02)',
+          driverId: 'DRV-02'
+        },
+        {
+          id: 'USR-DRV03',
+          username: 'hendra.drv',
+          nama: 'Hendra Wijaya',
+          role: 'driver',
+          jabatan: 'Supir Armada BM 8450 TP (ARM-03)',
+          driverId: 'DRV-03'
+        }
+      ],
+      ritasi: [
+        {
+          noRitasi: 'RIT-2026-001',
+          tanggal: '2026-11-24',
+          noSuratJalan: 'SJ-KOP-1101',
+          noNotaPks: 'WB-PKS-88410',
+          pksTujuan: 'PT Sawit Indah Lestari (PKS Kampar)',
+          mitraId: 'MTR-001',
+          kodeArmada: 'ARM-01',
+          driverId: 'DRV-01',
+          grade: 'Grade A (Super)',
+          brutoKg: 19450,
+          tarraKg: 5120,
+          potonganPct: 3.5,
+          hargaPks: 2962,
+          fotoNotaUrl: 'SIMULATED_NOTA_1',
+          catatanDriver: 'Buah segar panen pagi, sortasi air 3.5% sesuai tiket timbang.',
+          statusValidasi: 'VALIDATED - SAH BAYAR',
+          validator: 'Siti Rahmawati, S.Ak.',
+          tglValidasi: '2026-11-24 16:40',
+          noVoucherSah: 'VCH-2026-0001',
+          catatanAdmin: 'Tiket timbang PKS cocok dengan rekening koran dan foto nota.'
+        },
+        {
+          noRitasi: 'RIT-2026-002',
+          tanggal: '2026-11-25',
+          noSuratJalan: 'SJ-KOP-1102',
+          noNotaPks: 'WB-PKS-88455',
+          pksTujuan: 'PT Sawit Indah Lestari (PKS Kampar)',
+          mitraId: 'MTR-002',
+          kodeArmada: 'ARM-02',
+          driverId: 'DRV-02',
+          grade: 'Grade A (Super)',
+          brutoKg: 20120,
+          tarraKg: 5410,
+          potonganPct: 4.0,
+          hargaPks: 2962,
+          fotoNotaUrl: 'SIMULATED_NOTA_2',
+          catatanDriver: 'Muatan penuh dari Kelompok Tani Harapan Jaya.',
+          statusValidasi: 'VALIDATED - SAH BAYAR',
+          validator: 'Siti Rahmawati, S.Ak.',
+          tglValidasi: '2026-11-25 15:20',
+          noVoucherSah: 'VCH-2026-0002',
+          catatanAdmin: 'Sah dibayar transfer ke rekening BRI Kelompok Tani.'
+        },
+        {
+          noRitasi: 'RIT-2026-003',
+          tanggal: '2026-11-26',
+          noSuratJalan: 'SJ-KOP-1103',
+          noNotaPks: 'WB-PKS-88512',
+          pksTujuan: 'PT Agro Palmindo Sejati (PKS Tapung)',
+          mitraId: 'MTR-003',
+          kodeArmada: 'ARM-03',
+          driverId: 'DRV-03',
+          grade: 'Grade B',
+          brutoKg: 19800,
+          tarraKg: 5250,
+          potonganPct: 4.5,
+          hargaPks: 2962,
+          fotoNotaUrl: 'SIMULATED_NOTA_3',
+          catatanDriver: 'Armada sewa CV Trans, nota timbang asli sudah difoto.',
+          statusValidasi: 'VALIDATED - SAH BAYAR',
+          validator: 'Siti Rahmawati, S.Ak.',
+          tglValidasi: '2026-11-26 17:10',
+          noVoucherSah: 'VCH-2026-0003',
+          catatanAdmin: 'Valid. Faktur Masukan 04 dari CV Agro & potong PPh 23 2% sewa truk.'
+        },
+        {
+          noRitasi: 'RIT-2026-004',
+          tanggal: '2026-11-27',
+          noSuratJalan: 'SJ-KOP-1104',
+          noNotaPks: 'WB-PKS-88590',
+          pksTujuan: 'PT Sawit Indah Lestari (PKS Kampar)',
+          mitraId: 'MTR-001',
+          kodeArmada: 'ARM-01',
+          driverId: 'DRV-01',
+          grade: 'Grade A (Super)',
+          brutoKg: 14850,
+          tarraKg: 5120,
+          potonganPct: 3.0,
+          hargaPks: 2962,
+          fotoNotaUrl: 'SIMULATED_NOTA_4',
+          catatanDriver: 'Trip pagi selesai timbang pukul 11.15 WIB, mohon verifikasi admin.',
+          statusValidasi: 'PENDING VERIFIKASI NOTA',
+          validator: '-',
+          tglValidasi: '-',
+          noVoucherSah: '-',
+          catatanAdmin: 'Menunggu verifikasi Admin Officer.'
+        }
+      ],
+      mutasiRekening: [
+        {
+          idMutasi: 'MUT-2026-001',
+          tanggal: '2026-11-24',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'KREDIT (MASUK)',
+          uraian: 'Setoran Simpanan Pokok & Wajib Anggota Awal Bulan',
+          refDokumen: 'SIMP-2026-11',
+          nominal: 150000000,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-002',
+          tanggal: '2026-11-25',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'KREDIT (MASUK)',
+          uraian: 'Pencairan Tagihan TBS PT Sawit Indah Lestari (Neto PPh 22 0,25%)',
+          refDokumen: 'VCH-2026-0001',
+          nominal: 45410796,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-003',
+          tanggal: '2026-11-25',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'DEBIT (KELUAR)',
+          uraian: 'Transfer Pembayaran TBS H. Syamsul Bahri (Mitra PKP)',
+          refDokumen: 'VCH-2026-0001',
+          nominal: 43731775,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-004',
+          tanggal: '2026-11-25',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'DEBIT (KELUAR)',
+          uraian: 'Transfer Ongkos Ritasi Supir Dedi Kurniawan (ARM-01)',
+          refDokumen: 'VCH-2026-0001',
+          nominal: 1451940,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-005',
+          tanggal: '2026-11-26',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'KREDIT (MASUK)',
+          uraian: 'Pencairan Tagihan TBS PT Sawit Indah Lestari (RIT-2026-002)',
+          refDokumen: 'VCH-2026-0002',
+          nominal: 46348063,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-006',
+          tanggal: '2026-11-26',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'DEBIT (KELUAR)',
+          uraian: 'Transfer Pembayaran TBS Kel. Tani Harapan Jaya (Non-PKP)',
+          refDokumen: 'VCH-2026-0002',
+          nominal: 40120756,
+          statusRekonsiliasi: 'RECONCILED'
+        },
+        {
+          idMutasi: 'MUT-2026-007',
+          tanggal: '2026-11-27',
+          bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+          jenis: 'DEBIT (KELUAR)',
+          uraian: 'Sewa Lahan Loading RAM & Kantor (Potong PPh Final 4(2) 10%)',
+          refDokumen: 'OPX-2026-011',
+          nominal: 4500000,
+          statusRekonsiliasi: 'UNMATCHED'
+        }
+      ],
+      operasionalLain: [
+        {
+          noTrx: 'OPX-2026-010',
+          tanggal: '2026-11-25',
+          uraian: 'Gaji Pengurus & Staf Administrasi Koperasi (Masa Nov 2026)',
+          jenisPajak: 'PPh21_TER',
+          nilaiBruto: 12000000,
+          ppnMasukan: 0,
+          potonganPph: 360000,
+          akunBeban: '6-1100'
+        },
+        {
+          noTrx: 'OPX-2026-011',
+          tanggal: '2026-11-27',
+          uraian: 'Sewa Lahan Loading RAM & Pos Timbang (Bpk. Darmawan)',
+          jenisPajak: 'PPh4_2_Final',
+          nilaiBruto: 5000000,
+          ppnMasukan: 0,
+          potonganPph: 500000,
+          akunBeban: '6-1100'
+        },
+        {
+          noTrx: 'OPX-2026-012',
+          tanggal: '2026-11-27',
+          uraian: 'Penyusutan Aset Tetap (Jembatan Timbang, Bangunan RAM & 2 Truk)',
+          jenisPajak: 'Non_Objek_Susut',
+          nilaiBruto: 6250000,
+          ppnMasukan: 0,
+          potonganPph: 0,
+          akunBeban: '6-1100'
+        }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. STATE MANAGEMENT & LOCALSTORAGE SYNC
+    // -----------------------------------------------------------------------
+    let db = loadDatabase();
+    let currentUser = null;
+    let currentTab = '';
+    let isIsolatedDriverMode = false;
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+          return JSON.parse(JSON.stringify(DEFAULT_DB));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      db = loadDatabase();
+      showToast('Database berhasil dikembalikan ke data awal simulasi.', 'success');
+      renderWorkspace();
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. FINANCIAL & TAX CALCULATION ENGINE (CORETAX & SAK EP)
+    // -----------------------------------------------------------------------
+    function calculateRitasiMetrics(rit) {
+      const mitra = db.mitra.find(m => m.id === rit.mitraId) || db.mitra[0];
+      const armada = db.armada.find(a => a.kode === rit.kodeArmada) || db.armada[0];
+
+      const beratSebelumPotongan = Math.max(0, Number(rit.brutoKg) - Number(rit.tarraKg));
+      const potonganKg = Math.round(beratSebelumPotongan * (Number(rit.potonganPct) / 100));
+      const nettoPksKg = beratSebelumPotongan - potonganKg;
+
+      // Penjualan ke PKS (Faktur Keluaran Kode 04: DPP = 11/12 * H, PPN = 12% * DPP)
+      const hargaPks = Number(rit.hargaPks) || db.config.hargaPksDefault;
+      const nilaiJualBruto = Math.round(nettoPksKg * hargaPks);
+      const dppKeluaran04 = Math.round(nilaiJualBruto * (11 / 12));
+      const ppnKeluaran04 = Math.round(dppKeluaran04 * 0.12);
+      const pph22DipungutPks = Math.round(nilaiJualBruto * 0.0025); // 0.25% Kredit Pajak Badan
+      const tagihanNettoPks = nilaiJualBruto + ppnKeluaran04 - pph22DipungutPks;
+
+      // Pembelian ke Mitra Kebun / Petani
+      const hargaBeliMitra = Math.max(0, hargaPks - Number(mitra.marginRpKg));
+      const nilaiBeliBruto = Math.round(nettoPksKg * hargaBeliMitra);
+      const isMitraPkp = mitra.statusPkp === 'PKP';
+      const dppMasukan04 = isMitraPkp ? Math.round(nilaiBeliBruto * (11 / 12)) : 0;
+      const ppnMasukan04 = isMitraPkp ? Math.round(dppMasukan04 * 0.12) : 0;
+      const totalBayarMitra = nilaiBeliBruto + ppnMasukan04;
+
+      // Biaya Ritasi Supir / Sewa Armada
+      let ongkosRitasiBruto = 0;
+      if (armada.skemaOngkos === 'Per_Kg') {
+        ongkosRitasiBruto = Math.round(nettoPksKg * Number(armada.tarifOngkos));
+      } else {
+        ongkosRitasiBruto = Number(armada.tarifOngkos);
+      }
+
+      // Potongan PPh atas Angkutan (PPh 21 jika Supir OP, PPh 23 2% jika Sewa Mitra Badan)
+      let pphAngkutan = 0;
+      let jenisPphAngkutan = 'Non-Objek';
+      if (armada.objekPph === 'PPh23_Sewa') {
+        pphAngkutan = Math.round(ongkosRitasiBruto * 0.02);
+        jenisPphAngkutan = 'PPh 23 (2%)';
+      } else {
+        // Simulasi PPh 21 Harian / TER (0.5% jika > Rp450.000 per hari)
+        pphAngkutan = ongkosRitasiBruto > 450000 ? Math.round(ongkosRitasiBruto * 0.005) : 0;
+        jenisPphAngkutan = 'PPh 21 TER (0,5%)';
+      }
+      const ongkosRitasiNetto = ongkosRitasiBruto - pphAngkutan;
+
+      // Margin Kotor Koperasi (Sebelum Beban Operasional Kantor)
+      const marginKotorKoperasi = nilaiJualBruto - nilaiBeliBruto - ongkosRitasiBruto;
+
+      return {
+        mitra,
+        armada,
+        beratSebelumPotongan,
+        potonganKg,
+        nettoPksKg,
+        hargaPks,
+        nilaiJualBruto,
+        dppKeluaran04,
+        ppnKeluaran04,
+        pph22DipungutPks,
+        tagihanNettoPks,
+        hargaBeliMitra,
+        nilaiBeliBruto,
+        isMitraPkp,
+        dppMasukan04,
+        ppnMasukan04,
+        totalBayarMitra,
+        ongkosRitasiBruto,
+        pphAngkutan,
+        jenisPphAngkutan,
+        ongkosRitasiNetto,
+        marginKotorKoperasi
+      };
+    }
+
+    function generateAccountingAndTaxSummary() {
+      const validRitasi = db.ritasi.filter(r => r.statusValidasi === 'VALIDATED - SAH BAYAR');
+      const jurnal = [];
+
+      // 1. Saldo Awal Setoran Simpanan Anggota
+      jurnal.push(
+        { noJurnal: 'JRN-0001', tanggal: '2026-11-01', ref: 'SIMP-2026-11', kodeAkun: '1-1100', namaAkun: 'Kas & Bank Operasional Koperasi', keterangan: 'Penerimaan Simpanan Pokok & Wajib Anggota (Non-Objek Pajak)', debit: 150000000, kredit: 0 },
+        { noJurnal: 'JRN-0001', tanggal: '2026-11-01', ref: 'SIMP-2026-11', kodeAkun: '3-1100', namaAkun: 'Simpanan Pokok & Simpanan Wajib Anggota', keterangan: 'Modal Simpanan Anggota (Pasal 4 ayat 3 UU PPh)', debit: 0, kredit: 150000000 }
+      );
+
+      let totalTonaseValid = 0;
+      let totalPenjualanBruto = 0;
+      let totalDppKeluaran04 = 0;
+      let totalPpnKeluaran04 = 0;
+      let totalPph22 = 0;
+      let totalPembelianBruto = 0;
+      let totalDppMasukan04 = 0;
+      let totalPpnMasukan04 = 0;
+      let totalOngkosRitasi = 0;
+      let totalPph21Ritasi = 0;
+      let totalPph23Ritasi = 0;
+
+      validRitasi.forEach((rit, idx) => {
+        const m = calculateRitasiMetrics(rit);
+        const jCode = `JRN-${String(idx + 2).padStart(4, '0')}`;
+
+        totalTonaseValid += m.nettoPksKg;
+        totalPenjualanBruto += m.nilaiJualBruto;
+        totalDppKeluaran04 += m.dppKeluaran04;
+        totalPpnKeluaran04 += m.ppnKeluaran04;
+        totalPph22 += m.pph22DipungutPks;
+        totalPembelianBruto += m.nilaiBeliBruto;
+        totalDppMasukan04 += m.dppMasukan04;
+        totalPpnMasukan04 += m.ppnMasukan04;
+        totalOngkosRitasi += m.ongkosRitasiBruto;
+        if (m.armada.objekPph === 'PPh23_Sewa') totalPph23Ritasi += m.pphAngkutan;
+        else totalPph21Ritasi += m.pphAngkutan;
+
+        // Ayat A: Penjualan TBS ke PKS (Kode Faktur 04 & PPh 22 0,25%)
+        jurnal.push(
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '1-1200', namaAkun: 'Piutang Usaha PKS (Penjualan TBS)', keterangan: `Tagihan PKS ${rit.noNotaPks} (${formatNumber(m.nettoPksKg)} kg)`, debit: m.tagihanNettoPks, kredit: 0 },
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '1-1420', namaAkun: 'Uang Muka / Kredit Pajak PPh Pasal 22 (0,25%)', keterangan: `Bukti Pungut PPh 22 PKS (${rit.noNotaPks})`, debit: m.pph22DipungutPks, kredit: 0 },
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '4-1100', namaAkun: 'Penjualan TBS Sawit ke PKS (Bruto Non-PPN)', keterangan: `Penjualan TBS Grade ${rit.grade} (${rit.noRitasi})`, debit: 0, kredit: m.nilaiJualBruto },
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '2-1210', namaAkun: 'PPN Keluaran (Kode Faktur 04 - DPP Nilai Lain)', keterangan: `PPN 12% x DPP 11/12 (${rit.noRitasi})`, debit: 0, kredit: m.ppnKeluaran04 }
+        );
+
+        // Ayat B: Pembelian TBS dari Mitra Kebun / Petani
+        jurnal.push(
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '5-1100', namaAkun: 'Harga Pokok Pembelian TBS Mitra & Petani', keterangan: `Pembelian TBS ${m.mitra.nama} (${m.mitra.statusPkp})`, debit: m.nilaiBeliBruto, kredit: 0 }
+        );
+        if (m.ppnMasukan04 > 0) {
+          jurnal.push(
+            { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '1-1410', namaAkun: 'PPN Masukan (Dapat Dikreditkan - Kode 04)', keterangan: `Faktur Masukan 04 dari ${m.mitra.nama}`, debit: m.ppnMasukan04, kredit: 0 }
+          );
+        }
+        jurnal.push(
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '2-1100', namaAkun: 'Hutang Usaha Mitra Kebun & Ongkos Ritasi', keterangan: `Hak Bayar Sah Mitra ${m.mitra.nama} (${rit.noVoucherSah})`, debit: 0, kredit: m.totalBayarMitra }
+        );
+
+        // Ayat C: Beban Ritasi Supir / Sewa Armada & Pemotongan PPh 21/23
+        jurnal.push(
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '5-1200', namaAkun: 'Beban Angkut & Ritasi Armada TBS', keterangan: `Ongkos Ritasi ${m.armada.plat} - ${m.armada.namaSupir}`, debit: m.ongkosRitasiBruto, kredit: 0 },
+          { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '2-1100', namaAkun: 'Hutang Usaha Mitra Kebun & Ongkos Ritasi', keterangan: `Ongkos Netto ${m.armada.namaSupir} (${rit.noVoucherSah})`, debit: 0, kredit: m.ongkosRitasiNetto }
+        );
+        if (m.pphAngkutan > 0) {
+          jurnal.push(
+            { noJurnal: jCode, tanggal: rit.tanggal, ref: rit.noVoucherSah, kodeAkun: '2-1220', namaAkun: 'Hutang PPh Pasal 21 / 23 / Final Pasal 4(2)', keterangan: `Potongan ${m.jenisPphAngkutan} (${rit.noRitasi})`, debit: 0, kredit: m.pphAngkutan }
+          );
+        }
+      });
+
+      // 2. Transaksi Operasional & Pajak Lainnya
+      let totalBebanOps = 0;
+      let totalPph21Ops = 0;
+      let totalPphFinal42 = 0;
+
+      db.operasionalLain.forEach((op, idx) => {
+        const jCode = `JRN-OP${idx + 1}`;
+        totalBebanOps += op.nilaiBruto;
+        if (op.jenisPajak === 'PPh21_TER') totalPph21Ops += op.potonganPph;
+        if (op.jenisPajak === 'PPh4_2_Final') totalPphFinal42 += op.potonganPph;
+
+        const kasKeluar = op.nilaiBruto - op.potonganPph;
+        jurnal.push(
+          { noJurnal: jCode, tanggal: op.tanggal, ref: op.noTrx, kodeAkun: op.akunBeban, namaAkun: 'Beban Gaji, Operasional & Penyusutan Aset', keterangan: op.uraian, debit: op.nilaiBruto, kredit: 0 }
+        );
+        if (op.jenisPajak === 'Non_Objek_Susut') {
+          jurnal.push(
+            { noJurnal: jCode, tanggal: op.tanggal, ref: op.noTrx, kodeAkun: '1-2200', namaAkun: 'Akumulasi Penyusutan Aset Tetap', keterangan: 'Penyusutan Komersial & Fiskal Garis Lurus', debit: 0, kredit: op.nilaiBruto }
+          );
+        } else {
+          jurnal.push(
+            { noJurnal: jCode, tanggal: op.tanggal, ref: op.noTrx, kodeAkun: '1-1100', namaAkun: 'Kas & Bank Operasional Koperasi', keterangan: `Pembayaran Netto ${op.uraian}`, debit: 0, kredit: kasKeluar }
+          );
+          if (op.potonganPph > 0) {
+            jurnal.push(
+              { noJurnal: jCode, tanggal: op.tanggal, ref: op.noTrx, kodeAkun: '2-1220', namaAkun: 'Hutang PPh Pasal 21 / 23 / Final Pasal 4(2)', keterangan: `Potongan ${op.jenisPajak} (${op.noTrx})`, debit: 0, kredit: op.potonganPph }
+            );
+          }
+        }
+      });
+
+      // Perhitungan Laba / SHU & PPh Badan (Fasilitas Pasal 31E: 50% x 22% = 11% untuk omzet <= 4.8M)
+      const marginKotor = totalPenjualanBruto - totalPembelianBruto - totalOngkosRitasi;
+      const shuSebelumPajak = marginKotor - totalBebanOps;
+      const phkp = Math.max(0, shuSebelumPajak);
+      const pphBadanTerutang = Math.round(phkp * 0.11); // Tarif Fasilitas Ps. 31E (11%)
+      const pph29KurangBayar = Math.max(0, pphBadanTerutang - totalPph22);
+      const lebihBayarPph22 = Math.max(0, totalPph22 - pphBadanTerutang);
+      const shuSetelahPajak = Math.max(0, shuSebelumPajak - pphBadanTerutang);
+
+      // PPN Kurang / Lebih Bayar (Kode 04)
+      const ppnKurangBayar = totalPpnKeluaran04 - totalPpnMasukan04;
+
+      // Alokasi Pembagian SHU Standar Koperasi (RAT)
+      const alokasiShu = {
+        cadangan: Math.round(shuSetelahPajak * 0.25), // 25% Non-Objek PPh
+        jasaModalBruto: Math.round(shuSetelahPajak * 0.30), // 30% Objek PPh Final 4(2) 10%
+        pphFinalJasaModal: Math.round(shuSetelahPajak * 0.30 * 0.10),
+        jasaUsahaAnggota: Math.round(shuSetelahPajak * 0.25), // 25% Non-Objek PPh Ps. 4(3)(i)
+        danaPengurusKaryawanBruto: Math.round(shuSetelahPajak * 0.10), // 10% Objek PPh 21
+        pph21PengurusKaryawan: Math.round(shuSetelahPajak * 0.10 * 0.05),
+        danaPendidikanSosial: shuSetelahPajak - (
+          Math.round(shuSetelahPajak * 0.25) +
+          Math.round(shuSetelahPajak * 0.30) +
+          Math.round(shuSetelahPajak * 0.25) +
+          Math.round(shuSetelahPajak * 0.10)
+        )
+      };
+
+      // Saldo Mutasi Rekening Bank
+      let saldoBankMutasi = 0;
+      db.mutasiRekening.forEach(m => {
+        if (m.jenis.includes('KREDIT')) saldoBankMutasi += Number(m.nominal);
+        else saldoBankMutasi -= Number(m.nominal);
+      });
+
+      return {
+        jurnal,
+        totalTonaseValid,
+        totalPenjualanBruto,
+        totalDppKeluaran04,
+        totalPpnKeluaran04,
+        totalPph22,
+        totalPembelianBruto,
+        totalDppMasukan04,
+        totalPpnMasukan04,
+        ppnKurangBayar,
+        totalOngkosRitasi,
+        totalPph21: totalPph21Ritasi + totalPph21Ops,
+        totalPph23: totalPph23Ritasi,
+        totalPphFinal42,
+        marginKotor,
+        totalBebanOps,
+        shuSebelumPajak,
+        pphBadanTerutang,
+        pph29KurangBayar,
+        lebihBayarPph22,
+        shuSetelahPajak,
+        alokasiShu,
+        saldoBankMutasi
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. FORMATTING & UI HELPERS
+    // -----------------------------------------------------------------------
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+    }
+
+    function formatNumber(num) {
+      return (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-forest-900 text-white border-forest-700',
+        error: 'bg-rose-700 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">&times;</button>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentElement) el.remove();
+      }, 4200);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function copyTextToClipboard(text, label = 'Teks') {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin ke clipboard!`, 'success');
+      } catch (err) {
+        showToast(`Gagal menyalin ${label}.`, 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. AUTHENTICATION & DIRECT DRIVER URL PARAMETER HANDLING
+    // -----------------------------------------------------------------------
+    function initAuthFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const driverParam = params.get('driver');
+      populateDriverLinkSelect();
+
+      if (driverParam) {
+        switchAuthMode('driverlink');
+        const matchedUser = db.users.find(u => u.role === 'driver' && u.driverId && u.driverId.toLowerCase() === driverParam.toLowerCase());
+        if (matchedUser) {
+          document.getElementById('driverlink-select').value = matchedUser.id;
+          document.getElementById('driverlink-hint').innerHTML = `Link Terdeteksi: <strong>${matchedUser.nama}</strong> (${matchedUser.driverId}) &bull; Demo PIN: <strong class="font-mono">${matchedUser.pin}</strong>`;
+        }
+      }
+    }
+
+    function populateDriverLinkSelect() {
+      const select = document.getElementById('driverlink-select');
+      if (!select) return;
+      const driverUsers = db.users.filter(u => u.role === 'driver');
+      select.innerHTML = driverUsers.map(u => {
+        const arm = db.armada.find(a => a.driverId === u.driverId);
+        return `<option value="${u.id}">${u.nama} — ${arm ? arm.plat + ' (' + arm.kode + ')' : u.driverId}</option>`;
+      }).join('');
+    }
+
+    function switchAuthMode(mode) {
+      const btnStd = document.getElementById('tab-login-standard');
+      const btnDrv = document.getElementById('tab-login-driverlink');
+      const formStd = document.getElementById('form-login-standard');
+      const formDrv = document.getElementById('form-login-driverlink');
+
+      if (mode === 'standard') {
+        btnStd.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest-900 shadow-sm transition';
+        btnDrv.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        formStd.classList.remove('hidden');
+        formDrv.classList.add('hidden');
+      } else {
+        btnDrv.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest-900 shadow-sm transition';
+        btnStd.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        formDrv.classList.remove('hidden');
+        formStd.classList.add('hidden');
+        populateDriverLinkSelect();
+      }
+    }
+
+    function fillDemoLogin() { showToast('Gunakan kredensial dari administrator.', 'info'); }
+
+    function simulateDriverUrlParam() {
+      const drvUser = db.users.find(u => u.driverId === 'DRV-01') || db.users.find(u => u.role === 'driver');
+      if (drvUser) {
+        document.getElementById('driverlink-select').value = drvUser.id;
+        document.getElementById('driverlink-pin').value = drvUser.pin;
+        showToast(`Mode Link Khusus ${drvUser.driverId} siap dibuka.`, 'info');
+      }
+    }
+
+    function handleStandardLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value.trim();
+      const pin = document.getElementById('login-pin').value.trim();
+
+      const found = db.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pass && u.pin === pin);
+      if (!found) {
+        showToast('Autentikasi gagal! Periksa kembali Username, Password, atau 6-Digit Security PIN.', 'error');
+        return;
+      }
+      isIsolatedDriverMode = (found.role === 'driver');
+      enterAppSession(found);
+    }
+
+    function handleDriverLinkLogin(e) {
+      e.preventDefault();
+      const userId = document.getElementById('driverlink-select').value;
+      const pin = document.getElementById('driverlink-pin').value.trim();
+      const found = db.users.find(u => u.id === userId && u.role === 'driver' && u.pin === pin);
+
+      if (!found) {
+        showToast('PIN Khusus Driver salah! Akses ditolak.', 'error');
+        return;
+      }
+      isIsolatedDriverMode = true;
+      enterAppSession(found);
+    }
+
+    function enterAppSession(user) {
+      currentUser = user;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('header-user-name').textContent = user.nama;
+      document.getElementById('header-user-sub').textContent = user.jabatan;
+
+      const roleBadge = document.getElementById('header-role-badge');
+      if (user.role === 'owner') {
+        roleBadge.textContent = 'SUPERADMIN / OWNER';
+        roleBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        currentTab = 'owner-dashboard';
+      } else if (user.role === 'admin') {
+        roleBadge.textContent = 'ADMIN OFFICER';
+        roleBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        currentTab = 'admin-validasi';
+      } else {
+        roleBadge.textContent = 'DRIVER ARMADA';
+        roleBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        currentTab = 'driver-portal';
+      }
+
+      buildNavigationMenu();
+      renderWorkspace();
+      showToast(`Selamat datang, ${user.nama}!`, 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      isIsolatedDriverMode = false;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('login-pin').value = '';
+      document.getElementById('driverlink-pin').value = '';
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. ROLE-BASED SIDEBAR NAVIGATION
+    // -----------------------------------------------------------------------
+    function buildNavigationMenu() {
+      const navContainer = document.getElementById('sidebar-nav-items');
+      let menus = [];
+
+      if (currentUser.role === 'driver') {
+        // STRICT ISOLATION: Driver ONLY sees their own upload & ritasi recap
+        menus = [
+          { id: 'driver-portal', label: 'Upload & Rekap Nota Saya', group: 'PORTAL DRIVER KHUSUS' }
+        ];
+      } else if (currentUser.role === 'admin') {
+        menus = [
+          { id: 'admin-validasi', label: 'Validasi Nota Timbang PKS', group: 'OPERASIONAL ADMIN OFFICER' },
+          { id: 'master-mitra', label: 'Master Mitra Kebun & Agen', group: 'MASTER DATABASE' },
+          { id: 'master-armada', label: 'Master Armada & Supir', group: 'MASTER DATABASE' },
+          { id: 'master-users', label: 'Master User, PIN & Link Driver', group: 'MASTER DATABASE' }
+        ];
+      } else if (currentUser.role === 'owner') {
+        menus = [
+          { id: 'owner-dashboard', label: 'Executive Dashboard Owner', group: 'SUPERADMIN & AUDIT SUITE' },
+          { id: 'audit-jurnal', label: 'Audit Jurnal Besar & SHU', group: 'SUPERADMIN & AUDIT SUITE' },
+          { id: 'laporan-pajak', label: 'Laporan Pajak Coretax DJP', group: 'SUPERADMIN & AUDIT SUITE' },
+          { id: 'mutasi-rekening', label: 'Data Mutasi Rekening Bank', group: 'SUPERADMIN & AUDIT SUITE' },
+          { id: 'admin-validasi', label: 'Antrean Validasi Nota PKS', group: 'OPERASIONAL SUPPLIER' },
+          { id: 'master-mitra', label: 'Master Mitra Kebun & Agen', group: 'MASTER DATABASE' },
+          { id: 'master-armada', label: 'Master Armada & Supir', group: 'MASTER DATABASE' },
+          { id: 'master-users', label: 'Master User, PIN & Link Driver', group: 'MASTER DATABASE' }
+        ];
+      }
+
+      let html = '';
+      let lastGroup = '';
+      menus.forEach(item => {
+        if (item.group !== lastGroup) {
+          html += `<div class="px-3 pt-3 pb-1 text-[10px] font-bold tracking-wider uppercase text-slate-400">${item.group}</div>`;
+          lastGroup = item.group;
+        }
+        const active = currentTab === item.id;
+        html += `
+          <button onclick="switchTab('${item.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between ${active ? 'bg-forest-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
+            <span>${item.label}</span>
+            ${item.id === 'admin-validasi' ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-amber-400 text-forest-950' : 'bg-amber-100 text-amber-800'}">${db.ritasi.filter(r => r.statusValidasi.startsWith('PENDING')).length}</span>` : ''}
+          </button>
+        `;
+      });
+
+      navContainer.innerHTML = html;
+    }
+
+    function switchTab(tabId) {
+      // Security Guard: Prevent Driver from switching to Admin/Owner views
+      if (currentUser.role === 'driver' && tabId !== 'driver-portal') {
+        showToast('Akses Ditolak: Akun Driver tidak memiliki hak akses menu Admin/Owner.', 'error');
+        return;
+      }
+      currentTab = tabId;
+      buildNavigationMenu();
+      renderWorkspace();
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('app-sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById('main-workspace');
+      if (!currentUser) return;
+
+      if (currentUser.role === 'driver' || currentTab === 'driver-portal') {
+        ws.innerHTML = renderDriverPortalView();
+        initDriverFormLiveCalc();
+        return;
+      }
+
+      switch (currentTab) {
+        case 'admin-validasi':
+          ws.innerHTML = renderAdminValidasiView();
+          break;
+        case 'master-mitra':
+          ws.innerHTML = renderMasterMitraView();
+          break;
+        case 'master-armada':
+          ws.innerHTML = renderMasterArmadaView();
+          break;
+        case 'master-users':
+          ws.innerHTML = renderMasterUsersView();
+          break;
+        case 'owner-dashboard':
+          ws.innerHTML = renderOwnerDashboardView();
+          break;
+        case 'audit-jurnal':
+          ws.innerHTML = renderAuditJurnalView();
+          break;
+        case 'laporan-pajak':
+          ws.innerHTML = renderLaporanPajakView();
+          break;
+        case 'mutasi-rekening':
+          ws.innerHTML = renderMutasiRekeningView();
+          break;
+        default:
+          ws.innerHTML = renderOwnerDashboardView();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. VIEW: DRIVER PORTAL (ISOLATED MOBILE-FIRST VIEW)
+    // -----------------------------------------------------------------------
+    function renderDriverPortalView() {
+      const driverArmada = db.armada.find(a => a.driverId === currentUser.driverId) || db.armada[0];
+      const myRitasi = db.ritasi.filter(r => r.driverId === currentUser.driverId);
+
+      let totalTonaseSaya = 0;
+      let totalOngkosValidSaya = 0;
+      let jumlahPending = 0;
+
+      myRitasi.forEach(r => {
+        const m = calculateRitasiMetrics(r);
+        if (r.statusValidasi === 'VALIDATED - SAH BAYAR') {
+          totalTonaseSaya += m.nettoPksKg;
+          totalOngkosValidSaya += m.ongkosRitasiNetto;
+        } else if (r.statusValidasi.startsWith('PENDING')) {
+          jumlahPending++;
+        }
+      });
+
+      const baseUrl = window.location.href.split('?')[0];
+      const uniqueDriverLink = `${baseUrl}?driver=${currentUser.driverId}`;
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <!-- Driver Identity & Unique Link Card -->
+          <div class="bg-gradient-to-r from-forest-900 to-forest-800 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 mb-2">
+                  PORTAL KHUSUS SUPIR ARMADA (${currentUser.driverId})
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold">${currentUser.nama}</h2>
+                <p class="text-xs sm:text-sm text-forest-200 mt-0.5">
+                  Armada: <strong>${driverArmada.plat}</strong> (${driverArmada.kode}) &bull; ${driverArmada.jenis}
+                </p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3 text-xs space-y-1.5">
+                <div class="text-forest-200 font-semibold">Link Akses Langsung Driver:</div>
+                <div class="flex items-center gap-2">
+                  <code class="text-[11px] text-emerald-200 truncate max-w-[190px]">?driver=${currentUser.driverId}</code>
+                  <button onclick="copyTextToClipboard('${uniqueDriverLink}', 'Link Khusus Driver')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-bold text-[11px] transition">
+                    Salin Link
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Driver KPI Strip -->
+            <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/15">
+              <div>
+                <div class="text-[11px] text-forest-200">Tonase Netto Sah</div>
+                <div class="text-base sm:text-xl font-extrabold tabular-nums">${formatNumber(totalTonaseSaya)} <span class="text-xs font-normal">kg</span></div>
+              </div>
+              <div>
+                <div class="text-[11px] text-forest-200">Ongkos Ritasi Sah</div>
+                <div class="text-base sm:text-xl font-extrabold tabular-nums text-emerald-300">${formatRupiah(totalOngkosValidSaya)}</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-forest-200">Menunggu Verifikasi</div>
+                <div class="text-base sm:text-xl font-extrabold tabular-nums text-amber-300">${jumlahPending} <span class="text-xs font-normal">Nota</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Upload & Validasi Nota Timbang PKS -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Upload &amp; Validasi Nota Timbang PKS</h3>
+                <p class="text-xs text-slate-500">Isi sesuai struk timbangan resmi PKS, unggah foto nota, lalu kirim ke Admin Officer.</p>
+              </div>
+              <button type="button" onclick="simulateOcrNota()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Simulasi Scan Foto Nota (Auto-Fill)</span>
+              </button>
+            </div>
+
+            <form onsubmit="handleDriverSubmitNota(event)" class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Timbang PKS *</label>
+                  <input type="date" id="drv-tanggal" value="2026-11-27" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">No. Tiket / Nota Timbang PKS *</label>
+                  <input type="text" id="drv-nonota" required placeholder="Contoh: WB-PKS-88615" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Pemilik Kebun / Agen Asal TBS *</label>
+                  <select id="drv-mitra" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-forest-600 outline-none">
+                    ${db.mitra.map(m => `<option value="${m.id}">${m.nama} (${m.lokasi.split(',')[0]})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">PKS Tujuan Pembongkaran *</label>
+                  <select id="drv-pks" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-forest-600 outline-none">
+                    <option value="PT Sawit Indah Lestari (PKS Kampar)">PT Sawit Indah Lestari (PKS Kampar)</option>
+                    <option value="PT Agro Palmindo Sejati (PKS Tapung)">PT Agro Palmindo Sejati (PKS Tapung)</option>
+                    <option value="PT Bumi Riau Makmur (PKS Siak)">PT Bumi Riau Makmur (PKS Siak)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Bruto (Kg) *</label>
+                  <input type="number" id="drv-bruto" min="1000" step="10" required placeholder="19500" oninput="updateDriverCalcPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold tabular-nums focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Tarra (Kg) *</label>
+                  <input type="number" id="drv-tarra" min="500" step="10" required placeholder="5120" oninput="updateDriverCalcPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold tabular-nums focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Potongan PKS (%) *</label>
+                  <input type="number" id="drv-potongan" min="0" max="25" step="0.1" value="3.5" required oninput="updateDriverCalcPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold tabular-nums focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Grade TBS PKS *</label>
+                  <select id="drv-grade" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-forest-600 outline-none">
+                    <option value="Grade A (Super)">Grade A (Super)</option>
+                    <option value="Grade B">Grade B</option>
+                    <option value="Grade C (Brondolan/Restan)">Grade C</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Live Calculation & Validation Box -->
+              <div class="p-4 rounded-xl bg-forest-50 border border-forest-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <span class="text-slate-500 block">Berat Bersih Awal</span>
+                  <strong id="drv-prev-awal" class="text-sm font-mono text-slate-900 tabular-nums">0 kg</strong>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">Potongan Sortasi PKS</span>
+                  <strong id="drv-prev-pot" class="text-sm font-mono text-rose-700 tabular-nums">-0 kg</strong>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">NETTO AKHIR PKS</span>
+                  <strong id="drv-prev-netto" class="text-base font-mono font-extrabold text-forest-900 tabular-nums">0 kg</strong>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">Estimasi Ongkos Ritasi</span>
+                  <strong id="drv-prev-ongkos" class="text-sm font-mono font-bold text-emerald-700 tabular-nums">Rp 0</strong>
+                </div>
+              </div>
+
+              <!-- Photo Upload & Preview -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Foto Struk Nota Timbang PKS *</label>
+                  <input type="file" id="drv-foto-input" accept="image/*" onchange="handleNotaFileSelect(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-forest-100 file:text-forest-900 hover:file:bg-forest-200 cursor-pointer" />
+                  <input type="hidden" id="drv-foto-data" value="" />
+                  <input type="text" id="drv-catatan" placeholder="Catatan lapangan (opsional, mis. antrean pabrik)" class="mt-2.5 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-forest-600 outline-none" />
+                </div>
+                <div id="drv-foto-preview-box" class="h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-2 text-center overflow-hidden">
+                  <span class="text-xs text-slate-400">Pratinjau Foto Nota Timbang akan muncul di sini</span>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input type="checkbox" required class="rounded text-forest-700 focus:ring-forest-600" />
+                  <span>Saya menyatakan angka Bruto, Tarra, dan Potongan sesuai dengan struk asli PKS.</span>
+                </label>
+                <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold text-sm shadow-md transition">
+                  Submit Nota ke Admin Officer
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Rekap Riwayat Ritasi Pribadi Driver -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Rekap Nota Timbang &amp; Ritasi Saya (${myRitasi.length} Trip)</h3>
+                <p class="text-xs text-slate-500">Hanya menampilkan catatan pengiriman pribadi Anda (${currentUser.nama}).</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">No. Ritasi &amp; Tgl</th>
+                    <th class="py-3 px-4">Nota PKS &amp; Mitra Kebun</th>
+                    <th class="py-3 px-4 text-right">Netto PKS (Kg)</th>
+                    <th class="py-3 px-4 text-right">Ongkos Netto</th>
+                    <th class="py-3 px-4">Status Validasi Admin</th>
+                    <th class="py-3 px-4 text-center">Struk</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${myRitasi.map(r => {
+                    const m = calculateRitasiMetrics(r);
+                    const badgeClass = r.statusValidasi === 'VALIDATED - SAH BAYAR'
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                      : r.statusValidasi.startsWith('DITOLAK')
+                        ? 'bg-rose-100 text-rose-800 border-rose-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200';
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                          <div class="font-bold text-slate-900 font-mono">${r.noRitasi}</div>
+                          <div class="text-slate-500">${r.tanggal}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                          <div class="font-semibold text-slate-800">${r.noNotaPks} &bull; ${r.grade}</div>
+                          <div class="text-slate-500">${m.mitra.nama}</div>
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums">${formatNumber(m.nettoPksKg)} kg</td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-forest-800 tabular-nums">${formatRupiah(m.ongkosRitasiNetto)}</td>
+                        <td class="py-3 px-4">
+                          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeClass}">${r.statusValidasi}</span>
+                          ${r.noVoucherSah !== '-' ? `<div class="text-[10px] font-mono text-slate-500 mt-0.5">Voucher: ${r.noVoucherSah}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <button onclick="viewNotaReceiptModal('${r.noRitasi}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px]">Lihat Nota</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDriverFormLiveCalc() {
+      updateDriverCalcPreview();
+    }
+
+    function updateDriverCalcPreview() {
+      const bruto = Number(document.getElementById('drv-bruto')?.value) || 0;
+      const tarra = Number(document.getElementById('drv-tarra')?.value) || 0;
+      const potPct = Number(document.getElementById('drv-potongan')?.value) || 0;
+
+      const awal = Math.max(0, bruto - tarra);
+      const potKg = Math.round(awal * (potPct / 100));
+      const netto = awal - potKg;
+
+      const armada = db.armada.find(a => a.driverId === currentUser.driverId) || db.armada[0];
+      const ongkos = armada.skemaOngkos === 'Per_Kg' ? Math.round(netto * armada.tarifOngkos) : armada.tarifOngkos;
+
+      if (document.getElementById('drv-prev-awal')) {
+        document.getElementById('drv-prev-awal').textContent = `${formatNumber(awal)} kg`;
+        document.getElementById('drv-prev-pot').textContent = `-${formatNumber(potKg)} kg`;
+        document.getElementById('drv-prev-netto').textContent = `${formatNumber(netto)} kg`;
+        document.getElementById('drv-prev-ongkos').textContent = formatRupiah(ongkos);
+      }
+    }
+
+    function simulateOcrNota() {
+      const randomTicket = 'WB-PKS-' + Math.floor(88600 + Math.random() * 350);
+      document.getElementById('drv-nonota').value = randomTicket;
+      document.getElementById('drv-bruto').value = 18940;
+      document.getElementById('drv-tarra').value = 5120;
+      document.getElementById('drv-potongan').value = 3.5;
+      document.getElementById('drv-foto-data').value = 'SIMULATED_OCR_SCAN';
+      document.getElementById('drv-foto-preview-box').innerHTML = `
+        <div class="w-full h-full bg-emerald-950 text-emerald-100 rounded-lg p-2.5 flex flex-col justify-between text-left font-mono text-[10px]">
+          <div class="flex justify-between border-b border-emerald-800 pb-1">
+            <span>TIKET TIMBANG DIGITAL PKS</span>
+            <span class="text-emerald-400 font-bold">OCR VERIFIED</span>
+          </div>
+          <div>NO: ${randomTicket} | BRUTO: 18.940 KG | TARRA: 5.120 KG</div>
+          <div class="text-emerald-300">POTONGAN: 3.5% | NETTO PKS: 13.336 KG</div>
+        </div>
+      `;
+      updateDriverCalcPreview();
+      showToast('Auto-OCR berhasil membaca angka dari gambar struk nota PKS!', 'success');
+    }
+
+    function handleNotaFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        document.getElementById('drv-foto-data').value = evt.target.result;
+        document.getElementById('drv-foto-preview-box').innerHTML = `<img src="${evt.target.result}" alt="Preview Nota" class="max-h-full max-w-full object-contain rounded-lg" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDriverSubmitNota(e) {
+      e.preventDefault();
+      const bruto = Number(document.getElementById('drv-bruto').value);
+      const tarra = Number(document.getElementById('drv-tarra').value);
+      if (bruto <= tarra) {
+        showToast('Validasi Gagal: Berat Bruto harus lebih besar daripada Berat Tarra!', 'error');
+        return;
+      }
+      const fotoVal = document.getElementById('drv-foto-data').value;
+      if (!fotoVal) {
+        showToast('Harap unggah foto nota timbang PKS atau gunakan tombol Simulasi Scan Foto Nota.', 'error');
+        return;
+      }
+
+      const armada = db.armada.find(a => a.driverId === currentUser.driverId) || db.armada[0];
+      const nextNum = String(db.ritasi.length + 1).padStart(3, '0');
+      const newRitasi = {
+        noRitasi: `RIT-2026-${nextNum}`,
+        tanggal: document.getElementById('drv-tanggal').value,
+        noSuratJalan: `SJ-KOP-${1100 + db.ritasi.length + 1}`,
+        noNotaPks: document.getElementById('drv-nonota').value.trim().toUpperCase(),
+        pksTujuan: document.getElementById('drv-pks').value,
+        mitraId: document.getElementById('drv-mitra').value,
+        kodeArmada: armada.kode,
+        driverId: currentUser.driverId,
+        grade: document.getElementById('drv-grade').value,
+        brutoKg: bruto,
+        tarraKg: tarra,
+        potonganPct: Number(document.getElementById('drv-potongan').value),
+        hargaPks: db.config.hargaPksDefault,
+        fotoNotaUrl: fotoVal,
+        catatanDriver: document.getElementById('drv-catatan').value.trim() || 'Dikirim melalui Portal Driver.',
+        statusValidasi: 'PENDING VERIFIKASI NOTA',
+        validator: '-',
+        tglValidasi: '-',
+        noVoucherSah: '-',
+        catatanAdmin: 'Menunggu verifikasi Admin Officer.'
+      };
+
+      db.ritasi.unshift(newRitasi);
+      saveDatabase();
+      showToast(`Nota ${newRitasi.noNotaPks} (${newRitasi.noRitasi}) berhasil dikirim ke antrean Admin Officer!`, 'success');
+      renderWorkspace();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. VIEW: ADMIN OFFICER — VALIDASI & VERIFIKASI NOTA TIMBANG PKS
+    // -----------------------------------------------------------------------
+    function renderAdminValidasiView() {
+      const pendingCount = db.ritasi.filter(r => r.statusValidasi.startsWith('PENDING')).length;
+      const validCount = db.ritasi.filter(r => r.statusValidasi === 'VALIDATED - SAH BAYAR').length;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Validasi &amp; Verifikasi Nota Timbang PKS</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Gerbang kontrol pembayaran sah. Hanya ritasi berstatus <strong>VALIDATED - SAH BAYAR</strong> yang diposting ke Jurnal Umum &amp; Faktur PPN Kode 04.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Pending: ${pendingCount} Nota</span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold">Sah Bayar: ${validCount} Nota</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${db.ritasi.map(r => {
+              const m = calculateRitasiMetrics(r);
+              const isPending = r.statusValidasi.startsWith('PENDING');
+              const isValid = r.statusValidasi === 'VALIDATED - SAH BAYAR';
+
+              return `
+                <div class="bg-white rounded-2xl shadow-sm border ${isPending ? 'border-amber-300 ring-2 ring-amber-100' : 'border-slate-200'} overflow-hidden">
+                  <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono font-extrabold text-sm text-slate-900">${r.noRitasi}</span>
+                      <span class="text-xs text-slate-500">&bull; ${r.tanggal} &bull; Tiket PKS: <strong class="text-slate-800 font-mono">${r.noNotaPks}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${r.noVoucherSah !== '-' ? `<span class="px-2.5 py-1 rounded-lg bg-forest-900 text-white font-mono text-xs font-bold">${r.noVoucherSah}</span>` : ''}
+                      <span class="px-3 py-1 rounded-full text-xs font-bold ${isValid ? 'bg-emerald-100 text-emerald-800' : isPending ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">
+                        ${r.statusValidasi}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Column 1: Driver, Armada & Mitra Kebun -->
+                    <div class="lg:col-span-4 space-y-2.5 text-xs">
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Mitra Pemilik Kebun / Agen</div>
+                        <div class="font-bold text-slate-900 text-sm mt-0.5">${m.mitra.nama}</div>
+                        <div class="text-slate-600 mt-0.5">Status: <strong>${m.mitra.statusPkp}</strong> &bull; Skema: ${m.mitra.skemaBayar}</div>
+                        <div class="text-slate-500 font-mono mt-0.5">${m.mitra.bank} - ${m.mitra.noRek}</div>
+                        <div class="text-[11px] text-forest-700 mt-0.5">GPS: ${m.mitra.gps}</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Armada &amp; Supir Pengirim</div>
+                        <div class="font-bold text-slate-900 mt-0.5">${m.armada.namaSupir} (${m.armada.plat})</div>
+                        <div class="text-slate-600">${m.armada.kepemilikan} &bull; ${m.jenisPphAngkutan}</div>
+                        <div class="text-slate-500 italic mt-1">"${r.catatanDriver}"</div>
+                      </div>
+                    </div>
+
+                    <!-- Column 2: Kalkulasi Timbangan & Pajak Otomatis -->
+                    <div class="lg:col-span-5 bg-forest-50/60 border border-forest-200 rounded-xl p-4 text-xs space-y-2">
+                      <div class="font-bold text-forest-950 border-b border-forest-200 pb-1.5 flex justify-between">
+                        <span>Rincian Nota Timbang &amp; Kalkulator Pajak</span>
+                        <span>${r.grade}</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-y-1.5 tabular-nums">
+                        <span class="text-slate-600">Bruto / Tarra / Pot (${r.potonganPct}%):</span>
+                        <span class="text-right font-mono">${formatNumber(r.brutoKg)} / ${formatNumber(r.tarraKg)} / -${formatNumber(m.potonganKg)} kg</span>
+
+                        <span class="font-bold text-slate-900">NETTO BERSIH PKS:</span>
+                        <span class="text-right font-mono font-extrabold text-forest-900">${formatNumber(m.nettoPksKg)} kg</span>
+
+                        <span class="text-slate-600">Penjualan PKS (@ ${formatRupiah(m.hargaPks)}):</span>
+                        <span class="text-right font-mono font-semibold">${formatRupiah(m.nilaiJualBruto)}</span>
+
+                        <span class="text-slate-600">DPP Nilai Lain (11/12) &amp; PPN 04 (12%):</span>
+                        <span class="text-right font-mono text-forest-800">${formatRupiah(m.dppKeluaran04)} | <strong>+${formatRupiah(m.ppnKeluaran04)}</strong></span>
+
+                        <span class="text-slate-600">Potongan PPh Pasal 22 PKS (0,25%):</span>
+                        <span class="text-right font-mono text-amber-800">-${formatRupiah(m.pph22DipungutPks)}</span>
+
+                        <span class="text-slate-600">Beli Mitra (@ ${formatRupiah(m.hargaBeliMitra)}) + PPN Masukan:</span>
+                        <span class="text-right font-mono">${formatRupiah(m.nilaiBeliBruto)} + ${formatRupiah(m.ppnMasukan04)}</span>
+
+                        <span class="text-slate-600">Ongkos Ritasi Netto (pot. ${m.jenisPphAngkutan}):</span>
+                        <span class="text-right font-mono">${formatRupiah(m.ongkosRitasiNetto)}</span>
+
+                        <span class="font-bold text-emerald-900 pt-1 border-t border-forest-200">Margin Kotor Koperasi:</span>
+                        <span class="text-right font-mono font-extrabold text-emerald-800 pt-1 border-t border-forest-200">${formatRupiah(m.marginKotorKoperasi)}</span>
+                      </div>
+                    </div>
+
+                    <!-- Column 3: Action & Receipt Verification -->
+                    <div class="lg:col-span-3 flex flex-col justify-between gap-3">
+                      <button onclick="viewNotaReceiptModal('${r.noRitasi}')" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span>Periksa Foto Nota Timbang</span>
+                      </button>
+
+                      ${isPending ? `
+                        <div class="space-y-2">
+                          <button onclick="validateRitasiSah('${r.noRitasi}')" class="w-full py-2.5 px-3 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+                            &#10003; Validasi &amp; Terbitkan Voucher Sah
+                          </button>
+                          <button onclick="rejectRitasiNota('${r.noRitasi}')" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            &#10005; Tolak / Minta Revisi Driver
+                          </button>
+                        </div>
+                      ` : `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                          <div>Validator: <strong>${r.validator}</strong></div>
+                          <div>Waktu: ${r.tglValidasi}</div>
+                          <div class="italic text-slate-500">${r.catatanAdmin}</div>
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function validateRitasiSah(noRitasi) {
+      const rit = db.ritasi.find(r => r.noRitasi === noRitasi);
+      if (!rit) return;
+
+      const validCount = db.ritasi.filter(r => r.statusValidasi === 'VALIDATED - SAH BAYAR').length;
+      const voucherNo = `VCH-2026-${String(validCount + 1).padStart(4, '0')}`;
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      rit.statusValidasi = 'VALIDATED - SAH BAYAR';
+      rit.validator = currentUser.nama;
+      rit.tglValidasi = nowStr;
+      rit.noVoucherSah = voucherNo;
+      rit.catatanAdmin = 'Terverifikasi Admin Officer. Sah untuk pembayaran & pelaporan Coretax.';
+
+      saveDatabase();
+      buildNavigationMenu();
+      renderWorkspace();
+      showToast(`Ritasi ${noRitasi} sah dibayar (${voucherNo}) & otomatis masuk ke Jurnal Besar!`, 'success');
+    }
+
+    function rejectRitasiNota(noRitasi) {
+      const rit = db.ritasi.find(r => r.noRitasi === noRitasi);
+      if (!rit) return;
+      rit.statusValidasi = 'DITOLAK / REVISI NOTA';
+      rit.validator = currentUser.nama;
+      rit.tglValidasi = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      rit.catatanAdmin = 'Ditolak Admin: Angka potongan atau foto tiket timbang PKS kurang jelas.';
+
+      saveDatabase();
+      buildNavigationMenu();
+      renderWorkspace();
+      showToast(`Ritasi ${noRitasi} ditandai perlu revisi driver.`, 'info');
+    }
+
+    function viewNotaReceiptModal(noRitasi) {
+      const rit = db.ritasi.find(r => r.noRitasi === noRitasi);
+      if (!rit) return;
+      const m = calculateRitasiMetrics(rit);
+
+      const isImageData = rit.fotoNotaUrl && rit.fotoNotaUrl.startsWith('data:image');
+      const previewHtml = isImageData
+        ? `<img src="${rit.fotoNotaUrl}" alt="Struk Nota Timbang PKS" class="max-h-64 mx-auto rounded-xl border border-slate-200 shadow-sm" />`
+        : `
+          <div class="bg-slate-900 text-emerald-300 font-mono text-xs p-5 rounded-xl border border-slate-700 space-y-2">
+            <div class="flex justify-between border-b border-slate-700 pb-2 text-white font-bold">
+              <span>${rit.pksTujuan.toUpperCase()}</span>
+              <span>TIKET TIMBANG RESMI</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <span>NO. TIKET PKS:</span><span class="text-right text-white font-bold">${rit.noNotaPks}</span>
+              <span>TANGGAL / JAM:</span><span class="text-right">${rit.tanggal}</span>
+              <span>PLAT ARMADA:</span><span class="text-right">${m.armada.plat} (${m.armada.namaSupir})</span>
+              <span>MITRA / KEBUN:</span><span class="text-right">${m.mitra.nama}</span>
+              <span>BERAT BRUTO:</span><span class="text-right text-white">${formatNumber(rit.brutoKg)} KG</span>
+              <span>BERAT TARRA:</span><span class="text-right text-white">${formatNumber(rit.tarraKg)} KG</span>
+              <span>POTONGAN (${rit.potonganPct}%):</span><span class="text-right text-rose-400">-${formatNumber(m.potonganKg)} KG</span>
+              <span class="pt-1 border-t border-slate-700 font-bold">NETTO PKS:</span><span class="pt-1 border-t border-slate-700 text-right font-extrabold text-emerald-400">${formatNumber(m.nettoPksKg)} KG</span>
+            </div>
+          </div>
+        `;
+
+      openModal(`Pratinjau Nota Timbang & Voucher (${rit.noRitasi})`, `
+        <div class="space-y-4">
+          ${previewHtml}
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div class="flex justify-between"><span>Status Validasi:</span><strong>${rit.statusValidasi}</strong></div>
+            <div class="flex justify-between"><span>Nomor Voucher Sah:</span><strong class="font-mono text-forest-800">${rit.noVoucherSah}</strong></div>
+            <div class="flex justify-between"><span>Tagihan PKS (Termasuk PPN 04 - PPh 22):</span><strong>${formatRupiah(m.tagihanNettoPks)}</strong></div>
+            <div class="flex justify-between"><span>Hak Bayar Mitra Kebun (${m.mitra.bank} ${m.mitra.noRek}):</span><strong>${formatRupiah(m.totalBayarMitra)}</strong></div>
+            <div class="flex justify-between"><span>Ongkos Ritasi Netto Supir (${m.armada.bankSupir} ${m.armada.rekSupir}):</span><strong>${formatRupiah(m.ongkosRitasiNetto)}</strong></div>
+          </div>
+        </div>
+      `);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. VIEW: MASTER DATABASE (MITRA KEBUN, ARMADA & SUPIR, USER & PIN)
+    // -----------------------------------------------------------------------
+    function renderMasterMitraView() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Master Mitra Pemilik Kebun, Agen &amp; Petani</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Database koordinat GPS kebun, rekening pembayaran sah, status PKP, dan margin koperasi per kg.</p>
+            </div>
+            <button onclick="openAddMitraModal()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+              + Tambah Mitra Kebun / Agen
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">ID &amp; Nama Mitra</th>
+                    <th class="py-3 px-4">NPWP/NIK &amp; Status</th>
+                    <th class="py-3 px-4">No. HP &amp; Rekening Sah</th>
+                    <th class="py-3 px-4">Lokasi Kebun &amp; Koordinat GPS</th>
+                    <th class="py-3 px-4 text-right">Margin Koperasi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.mitra.map(m => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${m.nama}</div>
+                        <div class="font-mono text-[11px] text-slate-500">${m.id} &bull; ${m.kategori}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-mono text-slate-800">${m.npwp}</div>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold ${m.statusPkp === 'PKP' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${m.statusPkp}</span>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-800">${m.noHp}</div>
+                        <div class="font-mono text-slate-600">${m.bank}: ${m.noRek}</div>
+                        <div class="text-[11px] text-forest-700">${m.skemaBayar}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="text-slate-800">${m.lokasi}</div>
+                        <div class="font-mono text-[11px] text-slate-500">GPS: ${m.gps}</div>
+                      </td>
+                      <td class="py-3 px-4 text-right font-mono font-bold text-forest-900 tabular-nums">${formatRupiah(m.marginRpKg)}/kg</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddMitraModal() {
+      openModal('Tambah Mitra Pemilik Kebun / Agen Baru', `
+        <form onsubmit="handleAddMitra(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Mitra / Pemilik Kebun *</label>
+              <input type="text" id="m-nama" required placeholder="Nama Lengkap / Badan Usaha" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Status Perpajakan *</label>
+              <select id="m-pkp" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="Non-PKP">Non-PKP (Petani / Pengepul OP)</option>
+                <option value="PKP">PKP (Faktur Pajak Masukan 04)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NIK / NPWP (16 Digit) *</label>
+              <input type="text" id="m-npwp" required placeholder="14010..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nomor HP / WhatsApp *</label>
+              <input type="text" id="m-hp" required placeholder="0812..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Bank *</label>
+              <input type="text" id="m-bank" required placeholder="BRI / Mandiri" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nomor Rekening Sah *</label>
+              <input type="text" id="m-rek" required placeholder="005901..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Margin Koperasi (Rp/Kg) *</label>
+              <input type="number" id="m-margin" value="120" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Lokasi Kebun (Desa/Kecamatan) *</label>
+              <input type="text" id="m-lokasi" required placeholder="Desa ..., Kec. ..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Titik Koordinat GPS Kebun *</label>
+              <input type="text" id="m-gps" required placeholder="0.245110, 101.124500" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 text-white font-bold">Simpan Mitra</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddMitra(e) {
+      e.preventDefault();
+      const nextId = `MTR-${String(db.mitra.length + 1).padStart(3, '0')}`;
+      const statusPkp = document.getElementById('m-pkp').value;
+      db.mitra.push({
+        id: nextId,
+        nama: document.getElementById('m-nama').value.trim(),
+        kategori: statusPkp === 'PKP' ? 'Agen / Mitra PKP' : 'Petani / Agen Non-PKP',
+        npwp: document.getElementById('m-npwp').value.trim(),
+        statusPkp: statusPkp,
+        noHp: document.getElementById('m-hp').value.trim(),
+        bank: document.getElementById('m-bank').value.trim(),
+        noRek: document.getElementById('m-rek').value.trim(),
+        lokasi: document.getElementById('m-lokasi').value.trim(),
+        gps: document.getElementById('m-gps').value.trim(),
+        skemaBayar: 'Transfer H+1 Nota PKS',
+        marginRpKg: Number(document.getElementById('m-margin').value) || 120
+      });
+      saveDatabase();
+      closeModal();
+      renderWorkspace();
+      showToast(`Mitra baru ${nextId} berhasil ditambahkan ke Master Database.`, 'success');
+    }
+
+    function renderMasterArmadaView() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Master Armada Truk &amp; Supir Ritasi</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Pemetaan kode armada, plat nomor, kepemilikan truk, skema ongkos angkut, dan objek pemotongan PPh 21 / PPh 23.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">Kode &amp; Plat Nomor</th>
+                    <th class="py-3 px-4">Jenis &amp; Kepemilikan</th>
+                    <th class="py-3 px-4">Nama Supir &amp; No. HP</th>
+                    <th class="py-3 px-4">Rekening Supir / Vendor</th>
+                    <th class="py-3 px-4 text-right">Skema &amp; Tarif Ongkos</th>
+                    <th class="py-3 px-4">Objek Pajak</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.armada.map(a => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-3 px-4">
+                        <div class="font-mono font-extrabold text-slate-900">${a.plat}</div>
+                        <div class="font-mono text-[11px] text-forest-800">${a.kode} &bull; ${a.driverId}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-800">${a.jenis}</div>
+                        <div class="text-slate-500">${a.kepemilikan}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${a.namaSupir}</div>
+                        <div class="text-slate-500">${a.noHp}</div>
+                      </td>
+                      <td class="py-3 px-4 font-mono text-slate-700">${a.bankSupir}: ${a.rekSupir}</td>
+                      <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums">
+                        ${a.skemaOngkos === 'Per_Kg' ? `${formatRupiah(a.tarifOngkos)}/kg` : `${formatRupiah(a.tarifOngkos)}/rit`}
+                      </td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold text-[11px]">${a.objekPph}</span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMasterUsersView() {
+      const baseUrl = window.location.href.split('?')[0];
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Master User, Security PIN &amp; Link Khusus Driver</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola kredensial login, 6-Digit PIN otorisasi, serta bagikan tautan khusus terisolasi untuk masing-masing driver armada.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">Nama &amp; Jabatan</th>
+                    <th class="py-3 px-4">Role Akses</th>
+                    <th class="py-3 px-4">Username</th>
+                    <th class="py-3 px-4">Security PIN</th>
+                    <th class="py-3 px-4">Link Khusus / Akses</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.users.map(u => {
+                    const drvUrl = u.driverId ? `${baseUrl}?driver=${u.driverId}` : '';
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                          <div class="font-bold text-slate-900">${u.nama}</div>
+                          <div class="text-slate-500">${u.jabatan}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'owner' ? 'bg-amber-100 text-amber-900' : u.role === 'admin' ? 'bg-emerald-100 text-emerald-900' : 'bg-sky-100 text-sky-900'}">${u.role}</span>
+                        </td>
+                        <td class="py-3 px-4 font-mono font-semibold text-slate-800">${u.username}</td>
+                        <td class="py-3 px-4 font-mono font-extrabold text-forest-900 tracking-widest">${u.pin}</td>
+                        <td class="py-3 px-4">
+                          ${u.role === 'driver' ? `
+                            <button onclick="copyTextToClipboard('${drvUrl}', 'Link Khusus ${u.nama}')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[11px] transition">
+                              Salin Link Khusus (?driver=${u.driverId})
+                            </button>
+                          ` : `<span class="text-slate-400 italic">Login Portal Utama</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. VIEW: OWNER EXECUTIVE DASHBOARD, AUDIT JURNAL, PAJAK & MUTASI
+    // -----------------------------------------------------------------------
+    function renderOwnerDashboardView() {
+      const stats = generateAccountingAndTaxSummary();
+      const pendingRitasi = db.ritasi.filter(r => r.statusValidasi.startsWith('PENDING')).length;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Executive Dashboard Owner &amp; Pengawas</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Ikhtisar kinerja operasional TBS tervalidasi, posisi kas bank, kewajiban pajak Coretax, dan estimasi SHU koperasi.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchTab('audit-jurnal')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 transition">Audit Jurnal Besar</button>
+              <button onclick="switchTab('laporan-pajak')" class="px-3.5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">Laporan Pajak Coretax</button>
+            </div>
+          </div>
+
+          <!-- Top KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Tonase TBS Sah Tervalidasi</div>
+              <div class="text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">${formatNumber(stats.totalTonaseValid)} <span class="text-xs font-normal text-slate-500">kg</span></div>
+              <div class="text-[11px] text-amber-700 font-medium mt-1.5">${pendingRitasi} ritasi menunggu validasi admin</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Omzet Penjualan PKS (Bruto)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-forest-900 font-mono mt-1 tabular-nums">${formatRupiah(stats.totalPenjualanBruto)}</div>
+              <div class="text-[11px] text-emerald-700 font-medium mt-1.5">Margin Kotor: ${formatRupiah(stats.marginKotor)}</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">PPN Kode 04 Kurang Bayar</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">${formatRupiah(stats.ppnKurangBayar)}</div>
+              <div class="text-[11px] text-slate-500 mt-1.5">Kredit PPh 22 PKS: <strong class="text-forest-800">${formatRupiah(stats.totalPph22)}</strong></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Saldo Kas &amp; Bank (Mutasi)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-800 font-mono mt-1 tabular-nums">${formatRupiah(stats.saldoBankMutasi)}</div>
+              <div class="text-[11px] text-slate-500 mt-1.5">Estimasi SHU Netto: <strong>${formatRupiah(stats.shuSetelahPajak)}</strong></div>
+            </div>
+          </div>
+
+          <!-- Two-Column Summary: Posisi Keuangan & Kewajiban Pajak -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">Ikhtisar Laba Rugi / Perhitungan Hasil Usaha (PHU)</h3>
+              <div class="space-y-2 text-xs tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-600">Penjualan TBS ke PKS (Valid Nota Timbang):</span><strong class="font-mono">${formatRupiah(stats.totalPenjualanBruto)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">Harga Pokok Pembelian TBS Mitra &amp; Petani:</span><span class="font-mono text-rose-700">(${formatRupiah(stats.totalPembelianBruto)})</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Beban Angkut &amp; Ritasi Armada TBS:</span><span class="font-mono text-rose-700">(${formatRupiah(stats.totalOngkosRitasi)})</span></div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-200 font-bold"><span>Margin Kotor Usaha TBS:</span><span class="font-mono text-forest-900">${formatRupiah(stats.marginKotor)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Beban Gaji, Sewa RAM &amp; Penyusutan Aset:</span><span class="font-mono text-rose-700">(${formatRupiah(stats.totalBebanOps)})</span></div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-200 font-extrabold text-sm"><span>SHU Sebelum Pajak (PhKP):</span><span class="font-mono">${formatRupiah(stats.shuSebelumPajak)}</span></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">Ringkasan Posisi Perpajakan Masa Berjalan (Coretax)</h3>
+              <div class="space-y-2 text-xs tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-600">PPN Keluaran Kode 04 (12% &times; 11/12 Jual):</span><strong class="font-mono">${formatRupiah(stats.totalPpnKeluaran04)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">PPN Masukan Kode 04 (Mitra Agen PKP):</span><span class="font-mono text-emerald-700">(${formatRupiah(stats.totalPpnMasukan04)})</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Kredit Pajak PPh Pasal 22 Dipungut PKS (0,25%):</span><strong class="font-mono text-forest-800">${formatRupiah(stats.totalPph22)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">Hutang Pemotongan PPh Pasal 21 (Pengurus &amp; Supir):</span><span class="font-mono">${formatRupiah(stats.totalPph21)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Hutang Pemotongan PPh Pasal 23 (Sewa Armada 2%):</span><span class="font-mono">${formatRupiah(stats.totalPph23)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Hutang PPh Final Pasal 4(2) (Sewa Lahan RAM 10%):</span><span class="font-mono">${formatRupiah(stats.totalPphFinal42)}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAuditJurnalView() {
+      const stats = generateAccountingAndTaxSummary();
+      let totalDebit = 0;
+      let totalKredit = 0;
+      stats.jurnal.forEach(j => {
+        totalDebit += j.debit;
+        totalKredit += j.kredit;
+      });
+      const isBalanced = totalDebit === totalKredit;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Audit Jurnal Besar (General Ledger) &amp; Alokasi SHU</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Seluruh jurnal otomatis dari ritasi sah bayar, transaksi operasional, penyusutan, dan simulasi pembagian SHU sesuai RAT.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <span class="px-3 py-1.5 rounded-xl text-xs font-bold ${isBalanced ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                ${isBalanced ? '&#10003; NERACA SALDO SEIMBANG (BALANCED)' : '&#9888; TIDAK SEIMBANG'}
+              </span>
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-forest-900 text-white text-xs font-bold shadow-sm">Cetak Kertas Kerja Audit</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">No. Jurnal &amp; Tgl</th>
+                    <th class="py-3 px-4">Ref. Voucher</th>
+                    <th class="py-3 px-4">Kode &amp; Nama Akun (COA)</th>
+                    <th class="py-3 px-4">Keterangan Transaksi</th>
+                    <th class="py-3 px-4 text-right">Debit (Rp)</th>
+                    <th class="py-3 px-4 text-right">Kredit (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 tabular-nums">
+                  ${stats.jurnal.map(j => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2.5 px-4 font-mono">
+                        <div class="font-bold text-slate-900">${j.noJurnal}</div>
+                        <div class="text-[11px] text-slate-500">${j.tanggal}</div>
+                      </td>
+                      <td class="py-2.5 px-4 font-mono font-semibold text-forest-800">${j.ref}</td>
+                      <td class="py-2.5 px-4 ${j.kredit > 0 ? 'pl-8' : ''}">
+                        <span class="font-mono font-bold text-slate-700">${j.kodeAkun}</span> &mdash; <span class="text-slate-900">${j.namaAkun}</span>
+                      </td>
+                      <td class="py-2.5 px-4 text-slate-600">${j.keterangan}</td>
+                      <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900">${j.debit > 0 ? formatRupiah(j.debit) : '-'}</td>
+                      <td class="py-2.5 px-4 text-right font-mono font-semibold text-slate-900">${j.kredit > 0 ? formatRupiah(j.kredit) : '-'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot>
+                  <tr class="bg-forest-50 border-t-2 border-forest-900 font-extrabold text-slate-900 tabular-nums">
+                    <td colspan="4" class="py-3 px-4 text-right uppercase">Total Mutasi Jurnal Besar:</td>
+                    <td class="py-3 px-4 text-right font-mono">${formatRupiah(totalDebit)}</td>
+                    <td class="py-3 px-4 text-right font-mono">${formatRupiah(totalKredit)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Simulasi Distribusi SHU Standar Koperasi (RAT) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm">Simulasi Jurnal &amp; Perlakuan Pajak Pembagian SHU Anggota (Standar Audit KAP)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs tabular-nums">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">Pos Pembagian SHU (AD/ART)</th>
+                    <th class="py-2.5 px-3 text-center">Porsi</th>
+                    <th class="py-2.5 px-3 text-right">Alokasi Bruto</th>
+                    <th class="py-2.5 px-3">Perlakuan Pajak DJP</th>
+                    <th class="py-2.5 px-3 text-right">PPh Dipotong</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Dana Cadangan Koperasi</td>
+                    <td class="py-2.5 px-3 text-center">25%</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.cadangan)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">Non-Objek PPh (Penambah Ekuitas Modal)</td>
+                    <td class="py-2.5 px-3 text-right font-mono">Rp 0</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">SHU Jasa Modal / Simpanan Anggota</td>
+                    <td class="py-2.5 px-3 text-center">30%</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.jasaModalBruto)}</td>
+                    <td class="py-2.5 px-3 text-amber-800 font-medium">Objek PPh Final Pasal 4(2) Tarif 10% (WP OP)</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.pphFinalJasaModal)}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">SHU Jasa Usaha / Transaksi TBS Anggota</td>
+                    <td class="py-2.5 px-3 text-center">25%</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.jasaUsahaAnggota)}</td>
+                    <td class="py-2.5 px-3 text-emerald-800 font-medium">Dikecualikan dari Objek PPh (Ps. 4 ayat 3 huruf i)</td>
+                    <td class="py-2.5 px-3 text-right font-mono">Rp 0</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Dana Pengurus &amp; Kesejahteraan Karyawan</td>
+                    <td class="py-2.5 px-3 text-center">10%</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.danaPengurusKaryawanBruto)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">Objek Pemotongan PPh Pasal 21</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.pph21PengurusKaryawan)}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Dana Pendidikan &amp; Dana Sosial Koperasi</td>
+                    <td class="py-2.5 px-3 text-center">10%</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(stats.alokasiShu.danaPendidikanSosial)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">Dana Cadangan Sosial/Pendidikan</td>
+                    <td class="py-2.5 px-3 text-right font-mono">Rp 0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLaporanPajakView() {
+      const stats = generateAccountingAndTaxSummary();
+      const validRitasi = db.ritasi.filter(r => r.statusValidasi === 'VALIDATED - SAH BAYAR');
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Laporan Perpajakan &amp; Rekapitulasi Coretax DJP</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Rekapitulasi Faktur Pajak Kode 04 (DPP Nilai Lain 11/12 &times; 12%), PPh Pasal 21, 22, 23, Final 4(2) &amp; PPh Badan.</p>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-sm no-print">
+              Cetak / Simpan PDF Lampiran SPT
+            </button>
+          </div>
+
+          <!-- PPN Kode 04 Summary -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm">1. Rekapitulasi SPT Masa PPN — Kode Transaksi 04 (DPP Nilai Lain 11/12 &times; 12%)</h3>
+              <span class="text-xs font-mono font-bold text-forest-800">Tarif Efektif: 11,00%</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs tabular-nums">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">No. Ritasi &amp; Voucher</th>
+                    <th class="py-2.5 px-3">PKS / Mitra Lawan</th>
+                    <th class="py-2.5 px-3 text-right">Harga Jual PKS</th>
+                    <th class="py-2.5 px-3 text-right">DPP Keluaran (11/12)</th>
+                    <th class="py-2.5 px-3 text-right">PPN Keluaran 04</th>
+                    <th class="py-2.5 px-3 text-right">PPN Masukan 04 (PKP)</th>
+                    <th class="py-2.5 px-3 text-right">PPh 22 PKS (0,25%)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${validRitasi.map(r => {
+                    const m = calculateRitasiMetrics(r);
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-3 font-mono font-bold">${r.noRitasi} <span class="text-slate-400">(${r.noVoucherSah})</span></td>
+                        <td class="py-2.5 px-3">${r.pksTujuan}<br><span class="text-[11px] text-slate-500">Mitra: ${m.mitra.nama} (${m.mitra.statusPkp})</span></td>
+                        <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(m.nilaiJualBruto)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(m.dppKeluaran04)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${formatRupiah(m.ppnKeluaran04)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-emerald-700">${formatRupiah(m.ppnMasukan04)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-amber-800">${formatRupiah(m.pph22DipungutPks)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+                <tfoot>
+                  <tr class="bg-forest-50 border-t-2 border-forest-900 font-extrabold">
+                    <td colspan="2" class="py-3 px-3">TOTAL REKAPITULASI PPN KODE 04 &amp; PPh 22</td>
+                    <td class="py-3 px-3 text-right font-mono">${formatRupiah(stats.totalPenjualanBruto)}</td>
+                    <td class="py-3 px-3 text-right font-mono">${formatRupiah(stats.totalDppKeluaran04)}</td>
+                    <td class="py-3 px-3 text-right font-mono">${formatRupiah(stats.totalPpnKeluaran04)}</td>
+                    <td class="py-3 px-3 text-right font-mono text-emerald-800">${formatRupiah(stats.totalPpnMasukan04)}</td>
+                    <td class="py-3 px-3 text-right font-mono text-amber-900">${formatRupiah(stats.totalPph22)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span><strong>PPN Kurang Bayar Masa Berjalan (PPN Keluaran 04 &minus; PPN Masukan 04):</strong></span>
+              <span class="font-mono font-extrabold text-base text-forest-900">${formatRupiah(stats.ppnKurangBayar)}</span>
+            </div>
+          </div>
+
+          <!-- PPh Badan & Withholding Summary -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-200 pb-2">2. Perhitungan PPh Badan Tahunan (Fasilitas Pasal 31E) &amp; Kredit Pajak PPh Pasal 22</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs tabular-nums">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex justify-between"><span>Penghasilan Neto Fiskal (PhKP):</span><strong class="font-mono">${formatRupiah(stats.shuSebelumPajak)}</strong></div>
+                <div class="flex justify-between"><span>Taksiran PPh Badan Terutang (Tarif 11% Ps. 31E):</span><strong class="font-mono">${formatRupiah(stats.pphBadanTerutang)}</strong></div>
+                <div class="flex justify-between"><span>Dikurangi: Kredit Pajak PPh Pasal 22 (0,25% PKS):</span><strong class="font-mono text-emerald-700">(${formatRupiah(stats.totalPph22)})</strong></div>
+                <div class="flex justify-between pt-2 border-t border-slate-300 font-extrabold">
+                  <span>${stats.lebihBayarPph22 > 0 ? 'PPh Pasal 28A Lebih Bayar (Restitusi/Kompensasi):' : 'PPh Pasal 29 Kurang Bayar:'}</span>
+                  <span class="font-mono text-forest-900">${formatRupiah(stats.lebihBayarPph22 > 0 ? stats.lebihBayarPph22 : stats.pph29KurangBayar)}</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="font-bold text-slate-800">Rekap Kewajiban e-Bupot Unifikasi &amp; PPh 21:</div>
+                <div class="flex justify-between"><span>PPh Pasal 21 (Gaji Pengurus &amp; Supir OP):</span><strong class="font-mono">${formatRupiah(stats.totalPph21)}</strong></div>
+                <div class="flex justify-between"><span>PPh Pasal 23 (Jasa Sewa Armada Truk 2%):</span><strong class="font-mono">${formatRupiah(stats.totalPph23)}</strong></div>
+                <div class="flex justify-between"><span>PPh Final Pasal 4(2) (Sewa Lahan RAM 10%):</span><strong class="font-mono">${formatRupiah(stats.totalPphFinal42)}</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMutasiRekeningView() {
+      const stats = generateAccountingAndTaxSummary();
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Data Mutasi Rekening &amp; Rekonsiliasi Bank Koperasi</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Pemantauan arus kas pencairan PKS, transfer pembayaran mitra kebun, ongkos ritasi supir, dan status rekonsiliasi audit.</p>
+            </div>
+            <button onclick="openAddMutasiModal()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+              + Catat Mutasi Rekening
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-forest-50 border-b border-forest-200 flex items-center justify-between">
+              <span class="text-xs font-bold text-forest-950">Rekening Utama: Bank Mandiri Giro Koperasi (108-00-9988771)</span>
+              <span class="text-sm font-extrabold font-mono text-forest-900 tabular-nums">Saldo Akhir: ${formatRupiah(stats.saldoBankMutasi)}</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs tabular-nums">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                    <th class="py-3 px-4">ID &amp; Tanggal</th>
+                    <th class="py-3 px-4">Ref. Dokumen</th>
+                    <th class="py-3 px-4">Uraian Transaksi Rekening</th>
+                    <th class="py-3 px-4 text-right">Uang Masuk (Kredit)</th>
+                    <th class="py-3 px-4 text-right">Uang Keluar (Debit)</th>
+                    <th class="py-3 px-4 text-center">Status Audit</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.mutasiRekening.map(m => {
+                    const isIn = m.jenis.includes('KREDIT');
+                    const isRec = m.statusRekonsiliasi === 'RECONCILED';
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-mono">
+                          <div class="font-bold text-slate-900">${m.idMutasi}</div>
+                          <div class="text-[11px] text-slate-500">${m.tanggal}</div>
+                        </td>
+                        <td class="py-3 px-4 font-mono font-semibold text-forest-800">${m.refDokumen}</td>
+                        <td class="py-3 px-4 text-slate-800">${m.uraian}</td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-emerald-700">${isIn ? formatRupiah(m.nominal) : '-'}</td>
+                        <td class="py-3 px-4 text-right font-mono font-bold text-rose-700">${!isIn ? formatRupiah(m.nominal) : '-'}</td>
+                        <td class="py-3 px-4 text-center">
+                          <button onclick="toggleReconcileMutasi('${m.idMutasi}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${isRec ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'}">
+                            ${m.statusRekonsiliasi}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleReconcileMutasi(idMutasi) {
+      const item = db.mutasiRekening.find(m => m.idMutasi === idMutasi);
+      if (!item) return;
+      item.statusRekonsiliasi = item.statusRekonsiliasi === 'RECONCILED' ? 'UNMATCHED' : 'RECONCILED';
+      saveDatabase();
+      renderWorkspace();
+      showToast(`Status mutasi ${idMutasi} diperbarui menjadi ${item.statusRekonsiliasi}.`, 'info');
+    }
+
+    function openAddMutasiModal() {
+      openModal('Tambah Transaksi Mutasi Rekening Bank', `
+        <form onsubmit="handleAddMutasi(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal Mutasi *</label>
+              <input type="date" id="mut-tgl" value="2026-11-27" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Jenis Arus Kas *</label>
+              <select id="mut-jenis" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="KREDIT (MASUK)">Uang Masuk (Kredit Rekening)</option>
+                <option value="DEBIT (KELUAR)">Uang Keluar (Debit Rekening)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Referensi Voucher / Dokumen *</label>
+              <input type="text" id="mut-ref" required placeholder="VCH-2026-0003" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp) *</label>
+              <input type="number" id="mut-nom" min="1" required placeholder="15000000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Uraian Mutasi Rekening *</label>
+            <input type="text" id="mut-uraian" required placeholder="Pencairan tagihan PKS / Transfer pembayaran mitra..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 text-white font-bold">Simpan Mutasi</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddMutasi(e) {
+      e.preventDefault();
+      const nextId = `MUT-2026-${String(db.mutasiRekening.length + 1).padStart(3, '0')}`;
+      db.mutasiRekening.push({
+        idMutasi: nextId,
+        tanggal: document.getElementById('mut-tgl').value,
+        bank: 'Bank Mandiri Giro Koperasi (108-00-9988771)',
+        jenis: document.getElementById('mut-jenis').value,
+        uraian: document.getElementById('mut-uraian').value.trim(),
+        refDokumen: document.getElementById('mut-ref').value.trim().toUpperCase(),
+        nominal: Number(document.getElementById('mut-nom').value),
+        statusRekonsiliasi: 'RECONCILED'
+      });
+      saveDatabase();
+      closeModal();
+      renderWorkspace();
+      showToast(`Mutasi rekening ${nextId} berhasil dicatat.`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. BOOTSTRAP APPLICATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initAuthFromUrl();
+    });
+  </script>
+  <script>window.SAWITSYNC_API = '<?= url ?>';</script>
+  <script>
+/* SawitSync — adapter frontend ⇄ backend (Vercel /api/rpc atau Google Apps Script /exec).
+   Mengganti localStorage dengan server: login, sinkronisasi perubahan (diff), dan sesi. */
+(function () {
+  'use strict';
+  var C = window.SAWITSYNC_CONFIG || {};
+  var BASE = window.SAWITSYNC_API || C.API_BASE || '';
+  var KEYS = { ritasi: 'noRitasi', mitra: 'id', armada: 'kode', mutasiRekening: 'idMutasi', operasionalLain: 'noTrx', users: 'id' };
+  var token = null, snap = null, queue = Promise.resolve(), drivers = [];
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  function ss(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return v == null ? null : v; } catch (e) { return null; } }
+  function sg(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+  function call(action, data) {
+    return fetch(BASE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, token: token, data: data || {} }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { var e = new Error(j.error || 'Terjadi kesalahan'); e.code = j.code; throw e; }
+        return j.data;
+      });
+  }
+  function expired(e) { if (e && e.code === 401 && token) { showToast(e.message, 'error'); setTimeout(window.logout, 800); return true; } return false; }
+
+  if (!BASE) { console.warn('SawitSync: API_BASE kosong — frontend berjalan tanpa backend (data lokal).'); return; }
+
+  function diff() {
+    var up = {}, n = 0;
+    Object.keys(KEYS).forEach(function (c) {
+      var k = KEYS[c], old = {};
+      (snap[c] || []).forEach(function (x) { old[x[k]] = JSON.stringify(x); });
+      var l = db[c].filter(function (x) { return old[x[k]] !== JSON.stringify(x); });
+      if (l.length) { up[c] = l; n++; }
+    });
+    if (JSON.stringify(db.config) !== JSON.stringify(snap.config)) { up.config = [db.config]; n++; }
+    return n ? up : null;
+  }
+  function adopt(v) { db = v; snap = clone(v); }
+  function refresh() { if (currentUser) { buildNavigationMenu(); renderWorkspace(); } }
+
+  window.saveDatabase = function () {
+    if (!token || !snap) return;
+    queue = queue.then(function () {
+      var ch = diff(); if (!ch) return;
+      return call('db.sync', { upsert: ch }).then(function (v) { adopt(v); refresh(); });
+    }).catch(function (e) {
+      if (expired(e)) return;
+      showToast('Gagal sinkron: ' + e.message, 'error');
+      return call('db.get').then(function (v) { adopt(v); refresh(); }).catch(function () {});
+    });
+  };
+
+  function start(r) {
+    token = ss('ss_t', r.token); ss('ss_u', JSON.stringify(r.user)); adopt(r.db);
+    isIsolatedDriverMode = r.user.role === 'driver';
+    enterAppSession(r.user); credButton();
+  }
+  function fail(e) { showToast(e.message || 'Login gagal', 'error'); }
+
+  window.handleStandardLogin = function (e) {
+    e.preventDefault();
+    call('login', { username: document.getElementById('login-username').value, password: document.getElementById('login-password').value, pin: document.getElementById('login-pin').value }).then(start).catch(fail);
+  };
+  window.handleDriverLinkLogin = function (e) {
+    e.preventDefault();
+    call('login.driver', { userId: document.getElementById('driverlink-select').value, pin: document.getElementById('driverlink-pin').value }).then(start).catch(fail);
+  };
+  window.populateDriverLinkSelect = function () {
+    var s = document.getElementById('driverlink-select'); if (!s) return;
+    s.innerHTML = drivers.map(function (u) { return '<option value="' + u.id + '">' + u.nama + ' — ' + u.label + '</option>'; }).join('');
+  };
+  window.initAuthFromUrl = function () {
+    token = sg('ss_t');
+    if (token && sg('ss_u')) {
+      call('db.get').then(function (v) { adopt(v); var u = JSON.parse(sg('ss_u')); isIsolatedDriverMode = u.role === 'driver'; enterAppSession(u); credButton(); }).catch(function () { token = null; ss('ss_t'); ss('ss_u'); });
+    }
+    call('public.drivers').then(function (l) {
+      drivers = l; window.populateDriverLinkSelect();
+      var p = new URLSearchParams(location.search).get('driver');
+      var m = p && l.filter(function (x) { return String(x.driverId).toLowerCase() === p.toLowerCase(); })[0];
+      if (m) { switchAuthMode('driverlink'); document.getElementById('driverlink-select').value = m.id; document.getElementById('driverlink-hint').innerHTML = 'Link terdeteksi: <strong>' + m.nama + '</strong> (' + m.driverId + '). Masukkan PIN Anda.'; }
+    }).catch(function (e) { showToast('Backend tidak terhubung: ' + e.message, 'error'); });
+  };
+  window.fillDemoLogin = function () { showToast('Gunakan kredensial dari administrator koperasi.', 'info'); };
+  window.resetDemoData = function () { showToast('Reset data dinonaktifkan pada mode server.', 'info'); };
+  window.logout = function () { token = null; ss('ss_t'); ss('ss_u'); location.reload(); };
+
+  function credButton() {
+    if (document.getElementById('ss-cred-btn')) return;
+    var b = document.createElement('button'); b.id = 'ss-cred-btn'; b.textContent = '🔑 Ganti Password/PIN';
+    b.className = 'no-print fixed bottom-4 right-4 z-30 px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold shadow-lg';
+    b.onclick = function () {
+      openModal('Ganti Password / PIN',
+        '<form id="ss-cred" class="space-y-3"><input id="ss-cur" type="password" maxlength="6" inputmode="numeric" placeholder="PIN lama (6 digit)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" required />' +
+        '<input id="ss-pw" type="password" minlength="8" placeholder="Password baru (min 8, kosongkan jika tidak diubah)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />' +
+        '<input id="ss-pn" type="password" maxlength="6" inputmode="numeric" placeholder="PIN baru 6 digit (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />' +
+        '<button class="w-full px-4 py-2.5 rounded-xl bg-forest-700 text-white text-sm font-bold">Simpan</button></form>');
+      document.getElementById('ss-cred').onsubmit = function (e) {
+        e.preventDefault();
+        call('user.setcred', { current: document.getElementById('ss-cur').value, password: document.getElementById('ss-pw').value, pin: document.getElementById('ss-pn').value })
+          .then(function () { closeModal(); showToast('Kredensial diperbarui.', 'success'); }).catch(function (x) { showToast(x.message, 'error'); });
+      };
+    };
+    document.body.appendChild(b);
+  }
+  window.SawitAPI = { call: call, audit: function () { return call('audit.list'); }, setCredFor: function (userId, password, pin) { return call('user.setcred', { userId: userId, password: password, pin: pin }); } };
+})();
+
+</script>
+</body>
+</html>
