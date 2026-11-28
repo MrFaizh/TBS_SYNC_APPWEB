@@ -18,7 +18,7 @@ jobs:
       - name: Tulis config.js dari Repository Variable API_BASE
         env:
           API_BASE: ${{ vars.API_BASE }}
-        run: node -e "const fs=require('fs'); const base=process.env.API_BASE || '/api/rpc'; fs.writeFileSync('public/config.js', 'window.SAWITSYNC_CONFIG = { API_BASE: ' + JSON.stringify(base) + ' };\\n');"
+        run: node scripts/write-pages-config.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: public }
