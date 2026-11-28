@@ -1,0 +1,3 @@
+{ "name": "sawitsync", "version": "1.0.0", "private": true, "description": "Portal koperasi TBS: nota timbang, validasi, pajak Coretax, SHU",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node scripts/smoke.js", "build:gas": "node scripts/build-gas.js", "dev": "vercel dev" } }
